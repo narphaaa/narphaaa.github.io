@@ -37,7 +37,7 @@ export async function build({ data, out = join(ROOT, 'dist') } = {}) {
 
   const head = await read('src/head.html');
   const page = async (file, values) => fill(await read('src', file), { ...values, js, head: fill(head, { csp, css, noscript, title: values.title }).trim() });
-  const description = 'i build stuff, usually because something annoyed me or i got curious how it works. mostly software so far, getting into electronics rn.';
+  const description = 'i build stuff, lowkey because something annoyed me or i just got curious how shi works. mostly larping software so far, getting into electronics rn.';
   const [index, missing] = await Promise.all([
     page('index.html', {
       title: 'nathan', description, url: URL_, repo: `https://github.com/${REPO}`,
