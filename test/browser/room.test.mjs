@@ -226,9 +226,11 @@ test('a small room shows up next to a project once the real one is scrolled away
 });
 
 test('the small room stays away while the real one is on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 1300 });   // tall enough for the room and the projects together
   const mine = await page.evaluate(() => room.actual.join());
   await page.locator('[data-shape]').first().hover();
   await page.waitForFunction(m => room.actual.join() !== m, mine);
+  await expect(page.locator('#room')).toBeInViewport({ ratio: 1 });
   await expect(page.locator('canvas.small')).toBeHidden();
 });
 
