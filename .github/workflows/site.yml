@@ -1,0 +1,99 @@
+# Tests and publishes the site.
+#   push to main     test, then publish
+#   pull request     test only
+#   every morning    publish again, to pick up newly merged fixes
+#   guestbook label  publish again, to add or remove a drawing
+name: site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 5 * * *'
+  issues:
+    types: [labeled, unlabeled, deleted]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    if: contains(fromJSON('["push", "pull_request", "workflow_dispatch"]'), github.event_name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-test-traces
+          path: test-results
+          retention-days: 7
+
+  publish:
+    needs: test
+    # Runs when the tests passed, or were skipped because no code changed.
+    if: >-
+      !cancelled() && needs.test.result != 'failure' && github.event_name != 'pull_request' &&
+      (github.event_name != 'workflow_dispatch' && github.event_name != 'push' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'issues' || github.event.label.name == 'guestbook' || contains(github.event.issue.labels.*.name, 'guestbook'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Building and deploying together, one at a time, means an older build can't land on top of a newer one.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  thank:
+    needs: publish
+    if: >-
+      !cancelled() && needs.publish.result == 'success' && github.event.action == 'labeled' &&
+      github.event.label.name == 'guestbook' && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - run: gh issue close "$NUMBER" --repo "$REPO" --comment "It's up at https://narphaaa.github.io. Thanks for drawing something!"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}

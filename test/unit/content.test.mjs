@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, access } from 'node:fs/promises';
+import { renderMade, renderLog, renderFixed, renderGuests, groupFixes, tidyTitle, fill } from '../../scripts/render.mjs';
+import { readGuests, readPulls, fetchAll } from '../../scripts/github.mjs';
+import { encode } from '../../src/js/codec.js';
+import { house, wave } from '../helpers.mjs';
+
+const root = new URL('../../', import.meta.url), json = async p => JSON.parse(await readFile(new URL(p, root)));
+const pull = (repo, number, title = `Fix ${number}`, mergedAt = `2026-12-${10 + number}T00:00:00Z`) => ({ repo, number, title, mergedAt, url: `https://github.com/${repo}/pull/${number}` });
+
+test('the real content files are valid', async () => {
+  const log = await json('content/log.json'), fixes = await json('content/fixes.json');
+  renderMade(await json('content/made.json'));
+  renderLog(log);
+  for (const { photo } of log) if (photo) await access(new URL(`src/static/photos/${photo}`, root));
+  assert.ok(fixes.author && fixes.show > 0);
+});
+
+test('titles are tidied without breaking command names', () => {
+  assert.equal(tidyTitle('fix(youtube): stop cutting `x`'), 'Stop cutting x');
+  assert.equal(tidyTitle('zsh completion: Fix file names'), 'zsh completion: Fix file names');
+  assert.equal(tidyTitle('icat kitten: Fix --place'), 'icat kitten: Fix --place');
+  assert.equal(tidyTitle('notifications: show text'), 'notifications: show text');
+  assert.equal(tidyTitle('fix: '), 'fix:');
+});
+
+test('fixes are grouped, ordered and filtered', () => {
+  const pulls = [pull('a/one', 1), pull('b/big', 1), pull('b/big', 2), pull('b/big', 3), pull('c/hidden', 1), pull('a/one', 2)];
+  const groups = groupFixes(pulls, { first: { 'b/big': [2] }, skip: { 'c/hidden': 'why', 'a/one#2': 'why' } });
+  assert.deepEqual(groups.map(g => [g.repo, ...g.items.map(i => i.number)]), [['b/big', 2, 3, 1], ['a/one', 1]]);
+});
+
+test('long lists fold, and one spare line does not', () => {
+  const many = n => Array.from({ length: n }, (_, i) => pull('b/big', i + 1));
+  assert.match(renderFixed(many(6), { show: 4 }), /<summary>2 more in big<\/summary>/);
+  assert.doesNotMatch(renderFixed(many(5), { show: 4 }), /<details>/);
+  assert.equal((renderFixed(many(6), { show: 4 }).match(/<a /g)).length, 6);
+});
+
+test('text from other people cannot become HTML', () => {
+  const html = renderFixed([{ ...pull('a/<b>', 1, '<img src=x onerror=alert(1)> "&'), url: 'https://github.com/a/b/pull/1' }]);
+  assert.doesNotMatch(html, /<img|<b>/);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt; &quot;&amp;/);
+  assert.throws(() => renderFixed([{ ...pull('a/b', 1), url: 'javascript:alert(1)' }]));
+  assert.doesNotMatch(renderGuests([{ code: encode(house()), by: '"><script>' }]), /<script>/);
+});
+
+test('the log is hidden while empty, newest first, and strict about mistakes', () => {
+  assert.equal(renderLog([]), '');
+  const html = renderLog([{ date: '2027-01-02', text: 'Older' }, { date: '2027-01-31', text: 'Newer', photo: 'led.jpg', alt: 'An LED' }]);
+  assert.ok(html.indexOf('Newer') < html.indexOf('Older'));
+  assert.match(html, /31 Jan 2027/);
+  assert.match(html, /<img src="\/photos\/led.jpg" alt="An LED"/);
+  for (const bad of [{ date: '2027-02-30', text: 'x' }, { date: '1/2/27', text: 'x' }, { date: '2027-01-01' }, { date: '2027-01-01', text: 'x', photo: '../x.png', alt: 'x' }, { date: '2027-01-01', text: 'x', photo: 'x.png' }]) assert.throws(() => renderLog([bad]), JSON.stringify(bad));
+});
+
+const issue = (over = {}) => ({ body: `hi\n\ndrawing: ${encode(house())}\n`, lastEditedAt: null, author: { login: 'a' }, timelineItems: { nodes: [{ createdAt: '2027-01-02T00:00:00Z', label: { name: 'guestbook' } }] }, ...over });
+
+test('only approved, untouched, valid drawings get into the guestbook', () => {
+  assert.equal(readGuests([issue()]).length, 1);
+  assert.equal(readGuests([issue({ body: issue().body.replaceAll('\n', '\r\n') })]).length, 1, 'GitHub sends CRLF');
+  assert.equal(readGuests([issue({ timelineItems: { nodes: [] } })]).length, 0, 'never labelled');
+  assert.equal(readGuests([issue({ lastEditedAt: '2027-01-01T00:00:00Z' })]).length, 1, 'edited, then approved');
+  assert.equal(readGuests([issue({ lastEditedAt: '2027-01-03T00:00:00Z' })]).length, 0, 'edited after approval');
+  assert.equal(readGuests([issue({ body: 'drawing: rubbish' }), issue({ body: null }), issue({ body: 'hello' })]).length, 0);
+  assert.equal(readGuests([issue({ author: null })])[0].by, 'someone');
+  assert.equal(renderGuests([]), '');
+  assert.equal((renderGuests([{ code: encode(house()), by: 'a' }, { code: encode(wave()), by: 'b' }]).match(/<button/g)).length, 2);
+});
+
+const reply = data => ({ ok: true, status: 200, json: async () => ({ data }) });
+test('GitHub results are paged through', async () => {
+  const node = n => ({ number: n, title: 't', url: 'https://github.com/a/b/pull/1', mergedAt: '2026-01-01T00:00:00Z', repository: { nameWithOwner: 'a/b' } });
+  const fetch = async (_, { body }) => {
+    const { query, variables } = JSON.parse(body);
+    if (query.includes('issues(')) return reply({ repository: { issues: { nodes: [issue()], pageInfo: { hasNextPage: false } } } });
+    return reply({ search: variables.after ? { nodes: [node(2), {}], pageInfo: { hasNextPage: false } } : { nodes: [node(1)], pageInfo: { hasNextPage: true, endCursor: 'x' } } });
+  };
+  const got = await fetchAll({ token: 't', author: 'a', repo: 'a/b', fetch });
+  assert.deepEqual(got.pulls.map(p => p.number), [1, 2]);
+  assert.equal(got.guests.length, 1);
+  assert.deepEqual(readPulls([null, {}]), []);
+});
+
+test('a bad token fails with a clear message instead of building an empty page', async () => {
+  await assert.rejects(fetchAll({ token: 't', author: 'a', repo: 'a/b', fetch: async () => ({ ok: false, status: 401 }) }), /GitHub: HTTP 401/);
+});
+
+test('a template with a missing value is an error', () => {
+  assert.equal(fill('{{a}}', { a: '$&' }), '$&');
+  assert.throws(() => fill('{{b}}', {}), /\{\{b\}\}/);
+});

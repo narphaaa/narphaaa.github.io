@@ -1,0 +1,15 @@
+{
+  "author": "narphaaa",
+  "show": 4,
+  "first": {
+    "kovidgoyal/kitty": [11209, 11145, 11164, 11154]
+  },
+  "skip": {
+    "cindermod/cinder": "listed under Made",
+    "PreMiD/Activities#11628": "listed under Made",
+    "x-lethal/x-lethal": "README edits",
+    "1RB/cheki": "docs edit",
+    "1RB/mongo-mcp": "added a licence",
+    "lucianosb/awesome-comfyui": "added willitrun to a list"
+  }
+}

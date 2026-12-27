@@ -1,0 +1,385 @@
+{
+ "pulls": [
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11215,
+   "title": "zsh completion: Fix file names with glob characters or backticks not being escaped",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11215",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11213,
+   "title": "themes kitten: Fix the theme not being applied when --config-file-name is in another directory",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11213",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11212,
+   "title": "choose-fonts kitten: Fix features separated by more than one space",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11212",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11211,
+   "title": "hints kitten: Fix the message when no URLs or hyperlinks are found",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11211",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11210,
+   "title": "hints kitten: Fix --type line selecting the indentation of the line",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11210",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11209,
+   "title": "Fix neutral gray OKLCH and LAB colors being much too light",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11209",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11208,
+   "title": "launch --type=background: Expand ~ and env vars in --cwd",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11208",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11207,
+   "title": "kitten @ env: Fix NAME not removing variables kitty was started with",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11207",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11206,
+   "title": "Background processes: Fix removed env vars and the kitty.conf env",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11206",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11205,
+   "title": "Fix the scroll_to_prompt example mappings not working when copied",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11205",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11204,
+   "title": "Fix linear() easing functions placing points without a position wrongly",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11204",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11203,
+   "title": "ssh kitten: Fix copy failing for paths starting with ~/",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11203",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11202,
+   "title": "Fix marker regexes that can match the empty string not marking most lines",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11202",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11201,
+   "title": "ssh kitten: Fix an absolute remote_dir breaking shell integration",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11201",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11200,
+   "title": "Fix the Go parsers for choice options in kitten config files",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11200",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11199,
+   "title": "kitten @ signal-child: Fix lower case signal names failing with a traceback",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11199",
+   "mergedAt": "2026-12-24T03:52:01Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11198,
+   "title": "kitten @ ls: Fix --output-format=session ignoring --match, --match-tab and --self",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11198",
+   "mergedAt": "2026-12-24T03:30:14Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11196,
+   "title": "edit-in-kitty: Fix --max-file-size making the kitten wait forever",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11196",
+   "mergedAt": "2026-12-24T03:30:15Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11195,
+   "title": "ssh kitten: Fix docs saying the password backend prefix is optional",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11195",
+   "mergedAt": "2026-12-23T18:12:07Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11194,
+   "title": "Fix shell_integration values separated by tabs or several spaces in kittens",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11194",
+   "mergedAt": "2026-12-23T18:12:07Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11191,
+   "title": "Fix CUU/CUD/CPL/CNL not stopping at the scroll margins from outside the region",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11191",
+   "mergedAt": "2026-12-23T17:53:31Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11190,
+   "title": "Fix the DECRQSS responses for DECSACE and DECSCUSR",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11190",
+   "mergedAt": "2026-12-23T17:40:35Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11189,
+   "title": "diff kitten: Fix the changed part of some lines not being highlighted",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11189",
+   "mergedAt": "2026-12-23T17:53:30Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11187,
+   "title": "kitten @ set-enabled-layouts: Accept layouts with options",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11187",
+   "mergedAt": "2026-12-23T17:22:40Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11186,
+   "title": "diff kitten: Fix an added file being paired as a rename with several removed files",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11186",
+   "mergedAt": "2026-12-23T17:22:40Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11185,
+   "title": "kitten @ new-window: Fix --new-tab, --window-type and --title being ignored",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11185",
+   "mergedAt": "2026-12-23T17:04:43Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11184,
+   "title": "Make ** in globinclude match any number of directories in kitten config files",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11184",
+   "mergedAt": "2026-12-23T17:22:40Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11179,
+   "title": "themes and choose-fonts kittens: Fix highlighting non-ASCII search matches",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11179",
+   "mergedAt": "2026-12-23T16:44:10Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11178,
+   "title": "Fix tabs in map and syntax_aliases in the config of kittens",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11178",
+   "mergedAt": "2026-12-23T16:44:10Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11175,
+   "title": "icat kitten: Fix --place in the first column with Unicode placeholders",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11175",
+   "mergedAt": "2026-12-23T15:22:06Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11174,
+   "title": "Fix matching tabs by pid, cwd and cmdline inside a boolean expression",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11174",
+   "mergedAt": "2026-12-23T15:12:33Z"
+  },
+  {
+   "repo": "fastfetch-cli/fastfetch",
+   "number": 2870,
+   "title": "Media (Linux): keeps reading MPRIS metadata after title, artist, album and url",
+   "url": "https://github.com/fastfetch-cli/fastfetch/pull/2870",
+   "mergedAt": "2026-12-23T16:07:52Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11172,
+   "title": "kitten @ send-text: Fix --bracketed-paste with multiple windows",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11172",
+   "mergedAt": "2026-12-23T14:07:13Z"
+  },
+  {
+   "repo": "jqlang/jq",
+   "number": 3882,
+   "title": "Fix the manual for frexp, modf, lgamma_r, --seq and --stream-errors",
+   "url": "https://github.com/jqlang/jq/pull/3882",
+   "mergedAt": "2026-12-27T07:24:43Z"
+  },
+  {
+   "repo": "jqlang/jq",
+   "number": 3881,
+   "title": "Do not print an empty line after module errors",
+   "url": "https://github.com/jqlang/jq/pull/3881",
+   "mergedAt": "2026-12-23T23:33:53Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11171,
+   "title": "Readline: Fix the order of text killed backwards when yanked",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11171",
+   "mergedAt": "2026-12-23T14:07:13Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11170,
+   "title": "hyperlinked_grep kitten: Fix --kitten hyperlink=<items> linking everything",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11170",
+   "mergedAt": "2026-12-23T14:07:13Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11165,
+   "title": "Open actions: Do not lowercase the regular expression of fragment_matches",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11165",
+   "mergedAt": "2026-12-23T03:55:10Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11164,
+   "title": "Fix a crash with grouped single letter flags that take a value",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11164",
+   "mergedAt": "2026-12-23T03:55:11Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11163,
+   "title": "themes kitten: Fix settings separated from their values by tabs",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11163",
+   "mergedAt": "2026-12-23T03:55:10Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11162,
+   "title": "hints kitten: Fix --alphabet with non-ASCII characters",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11162",
+   "mergedAt": "2026-12-23T03:55:11Z"
+  },
+  {
+   "repo": "dandavison/delta",
+   "number": 2471,
+   "title": "Remove the quotes around file names in diff -u headers",
+   "url": "https://github.com/dandavison/delta/pull/2471",
+   "mergedAt": "2026-12-23T00:16:22Z"
+  },
+  {
+   "repo": "dandavison/delta",
+   "number": 2470,
+   "title": "Keep the --- line of later patches in a format-patch series",
+   "url": "https://github.com/dandavison/delta/pull/2470",
+   "mergedAt": "2026-12-23T00:13:26Z"
+  },
+  {
+   "repo": "jqlang/jq",
+   "number": 3874,
+   "title": "Zero-pad the year in `todateiso8601`",
+   "url": "https://github.com/jqlang/jq/pull/3874",
+   "mergedAt": "2026-12-22T23:23:35Z"
+  },
+  {
+   "repo": "fastfetch-cli/fastfetch",
+   "number": 2853,
+   "title": "NetIO: fixes the order of format args 5 to 8",
+   "url": "https://github.com/fastfetch-cli/fastfetch/pull/2853",
+   "mergedAt": "2026-12-22T02:19:35Z"
+  },
+  {
+   "repo": "fastfetch-cli/fastfetch",
+   "number": 2852,
+   "title": "Battery (Linux): calculates time remaining from energy_now and power_now",
+   "url": "https://github.com/fastfetch-cli/fastfetch/pull/2852",
+   "mergedAt": "2026-12-22T02:18:18Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11155,
+   "title": "Fix keypad digits 1 to 8 with modifiers in legacy keyboard mode",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11155",
+   "mergedAt": "2026-12-22T02:48:02Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11154,
+   "title": "Fix large OSC 52 copies to the primary selection",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11154",
+   "mergedAt": "2026-12-22T02:40:02Z"
+  },
+  {
+   "repo": "ajayyy/SponsorBlock",
+   "number": 2607,
+   "title": "Fix switches being invisible in high contrast mode",
+   "url": "https://github.com/ajayyy/SponsorBlock/pull/2607",
+   "mergedAt": "2026-12-27T21:00:25Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11146,
+   "title": "Shell integration: report a cwd with backslashes in it correctly in fish and zsh",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11146",
+   "mergedAt": "2026-12-21T04:12:25Z"
+  },
+  {
+   "repo": "kovidgoyal/kitty",
+   "number": 11145,
+   "title": "Don't cut URLs in brackets short at a bracket that is part of the URL",
+   "url": "https://github.com/kovidgoyal/kitty/pull/11145",
+   "mergedAt": "2026-12-21T03:54:03Z"
+  },
+  {
+   "repo": "x-lethal/x-lethal",
+   "number": 3,
+   "title": "Remove random programming meme from README",
+   "url": "https://github.com/x-lethal/x-lethal/pull/3",
+   "mergedAt": "2026-12-11T20:16:58Z"
+  },
+  {
+   "repo": "x-lethal/x-lethal",
+   "number": 2,
+   "title": "Update README to remove current project line",
+   "url": "https://github.com/x-lethal/x-lethal/pull/2",
+   "mergedAt": "2026-12-11T19:49:04Z"
+  }
+ ],
+ "guests": [
+  {
+   "code": "rtgQCfQR6CHcKdAYCBnEGBAZuBggGawYKBmgGDgZlBhAGYgYUBl8GFgZeBBoEXgQaBF4EGgReBBoEXgQaBF4EGgReBBoEXgQaBF4EGgReBBoEXgQaBF4EGgReIl4iXiJfILkE",
+   "by": "house-visitor"
+  },
+  {
+   "code": "rnwcEKAROCCQIJAIkDCAMIAUiDh4OHgYhBQUGHAUFBhwFIgUIBRoFCAUaBSIFCgUYBQoEGQUjBAwEGAQMBBgEIwQOBBYEDgQWBCMEEAQUBBAEFAQjBRAFEgQRBRIEIwUSBBEFEgQRBSMEFAQQBBQEEAQjBBYEDgQWBA4EIwQYBAwEGAQMBCMFGAUKBRgFCgQjBRoFCAUaBQgFIgUcBQUGHAUFBh4JHg4eDh4JIAwgDB8HJAgkCCIEKAQoBJsH",
+   "by": "wave-visitor"
+  }
+ ]
+}

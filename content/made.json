@@ -1,0 +1,8 @@
+[
+  { "kind": "radio", "name": "RTI simulator", "url": "https://0xnath-rti.vercel.app", "about": "the full version of the thing at the top, in C++" },
+  { "kind": "web", "name": "Locus", "url": "https://locusmaths.co.uk", "about": "further maths exam practice" },
+  { "kind": "web", "name": "willitrun", "url": "https://narphaaa.github.io/willitrun/", "about": "checks if your GPU can run an AI model" },
+  { "kind": "desktop", "name": "VeilBrowse", "url": "https://veilbrowse.dev", "about": "separate browser profiles for Linux" },
+  { "kind": "desktop", "name": "Cinder plugins", "url": "https://github.com/cindermod/cinder/pulls?q=is%3Apr+author%3Anarphaaa+is%3Amerged", "about": "for Discord's new native app" },
+  { "kind": "desktop", "name": "TypeGG activity", "url": "https://github.com/PreMiD/Activities/pull/11628", "about": "shows your typing races on Discord" }
+]

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+{{head}}
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{url}}/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{url}}/">
+<meta property="og:image" content="{{url}}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The word nathan, built out of blue dots like a small city">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@narphaaa">
+</head>
+<body>
+<header>
+<h1 class="unseen">Nathan</h1>
+<canvas id="room" data-word="nathan" tabindex="0" role="application" aria-label="A room you can walk around and draw in. Arrow keys move you, space puts something down." aria-describedby="about"></canvas>
+<p class="about" id="about"><span id="what">That's my name, worked out by the radios around the edge.</span> They can't see, they only know which signals get weaker. Walk through it, hold down and drag to draw something for them to find, or take some radios away and watch it fall apart. <a href="{{repo}}/blob/main/docs/how-the-room-works.md">How it works</a></p>
+<div class="controls">
+<label><output id="count" for="radios">72 radios</output><input id="radios" type="range" min="12" max="72" step="4" value="72" autocomplete="off" aria-label="Number of radios"></label>
+<button id="clear" type="button">Clear the room</button>
+<button id="copy" type="button" aria-live="polite" hidden>Copy a link to it</button>
+<a id="sign" data-issues="{{repo}}/issues" target="_blank" rel="noopener" hidden>Leave it in the guestbook</a>
+</div>
+</header>
+<main>
+<div class="intro">
+<p>I'm Nathan. I build things, mostly software so far, and I'm getting into electronics.</p>
+<p><a rel="me" href="https://github.com/narphaaa">GitHub</a>, <a rel="me" href="https://x.com/narphaaa">Twitter</a></p>
+</div>
+{{log}}
+{{made}}
+{{fixed}}
+{{guests}}
+</main>
+<script type="module">{{js}}</script>
+</body>
+</html>
