@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
-import { renderMade, renderLog, renderFixed, renderGuests, groupFixes, tidyTitle, fill } from '../../scripts/render.mjs';
+import { renderMade, renderWriting, renderLog, renderFixed, renderGuests, groupFixes, tidyTitle, fill } from '../../scripts/render.mjs';
 import { readGuests, readPulls, fetchAll } from '../../scripts/github.mjs';
 import { encode } from '../../src/js/codec.js';
 import { shapes } from '../../src/js/shapes.js';
@@ -16,6 +16,9 @@ test('the real content files are valid', async () => {
   renderMade(made);
   for (const { name, shape } of made) assert.ok(!shape || shape in shapes, `${name} wants a shape called ${shape}, which isn't in shapes.js`);
   renderLog(log);
+  const writing = await json('content/writing.json');
+  renderWriting(writing);
+  for (const { slug } of writing) await access(new URL(`content/writing/${slug}.html`, root));
   for (const { photo } of log) if (photo) await access(new URL(`src/static/photos/${photo}`, root));
   assert.ok(fixes.author);
 });
@@ -46,6 +49,14 @@ test('each project is one line with its fixes folded inside', () => {
   assert.equal(html.match(/<a /g).length, 3);
   assert.match(renderFixed([pull('a/new', 1)], { why: 'bc <i> felt like it' }), /1 so far\. bc &lt;i&gt; felt like it<\/p>/);
   assert.equal(renderFixed([]), '');
+});
+
+test('writing is newest first, links to its page, and is strict about mistakes', () => {
+  assert.equal(renderWriting([]), '');
+  const html = renderWriting([{ slug: 'old', date: '2026-01-02', title: 'old one', about: 'a' }, { slug: 'new-one', date: '2027-01-02', title: 'a <new> one', about: 'b' }]);
+  assert.match(html, /<h3>2 jan 2027<\/h3><ul class="text"><li><a href="\/new-one\/">a &lt;new&gt; one<\/a>, b/);
+  assert.ok(html.indexOf('new-one') < html.indexOf('/old/'));
+  for (const bad of [{ slug: '../x' }, { slug: 'Has Spaces' }, { date: '27 dec' }, { title: '' }, { about: undefined }]) assert.throws(() => renderWriting([{ slug: 'ok', date: '2027-01-02', title: 't', about: 'a', ...bad }]), JSON.stringify(bad));
 });
 
 test('text from other people cannot become HTML', () => {

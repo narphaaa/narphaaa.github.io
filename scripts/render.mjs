@@ -20,13 +20,24 @@ export function renderMade(made) {
 }
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+export function day(d) {
+  const real = /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T00:00:00Z`);
+  if (!real || isNaN(real) || real.toISOString().slice(0, 10) !== d) throw new Error(`dates look like 2027-01-31, not ${d}`);
+  return `${+d.slice(8)} ${MONTHS[d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+}
+const newestFirst = items => [...items].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+export function renderWriting(writing) {
+  if (!writing.length) return '';
+  return '<h2>wrote</h2>\n' + newestFirst(writing).map(({ slug, date, title, about }) => {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error(`slugs look like seeing-with-radio, not ${slug}`);
+    if (!title || !about) throw new Error(`${slug} needs a title and an about`);
+    return section(day(date), list([`<a href="/${slug}/">${escape(title)}</a>, ${escape(about)}`], ' class="text"'));
+  }).join('\n');
+}
+
 export function renderLog(log) {
   if (!log.length) return '';
-  const day = d => {
-    const real = /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T00:00:00Z`);
-    if (!real || isNaN(real) || real.toISOString().slice(0, 10) !== d) throw new Error(`log dates look like 2027-01-31, not ${d}`);
-    return `${+d.slice(8)} ${MONTHS[d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
-  };
   const entry = e => {
     if (!e.text) throw new Error(`the log entry for ${e.date} has no text`);
     const text = e.url ? `<a href="${safeUrl(e.url)}">${escape(e.text)}</a>` : escape(e.text);
@@ -35,7 +46,7 @@ export function renderLog(log) {
     if (!e.alt) throw new Error(`${e.photo} needs "alt": a few words saying what it shows`);
     return `${text}<img src="/photos/${e.photo}" alt="${escape(e.alt)}" loading="lazy">`;
   };
-  const groups = groupBy([...log].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)), e => e.date);
+  const groups = groupBy(newestFirst(log), e => e.date);
   return '<h2>log</h2>\n' + [...groups].map(([date, items]) => section(day(date), list(items.map(entry)))).join('\n');
 }
 

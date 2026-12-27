@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import * as esbuild from 'esbuild';
 import { fetchAll } from './github.mjs';
-import { fill, renderMade, renderLog, renderFixed, renderGuests } from './render.mjs';
+import { fill, escape, day, renderWriting, renderMade, renderLog, renderFixed, renderGuests } from './render.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const REPO = 'narphaaa/narphaaa.github.io';
@@ -35,26 +35,37 @@ export async function build({ data, out = join(ROOT, 'dist') } = {}) {
   const hash = text => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
   const csp = `default-src 'none'; script-src ${hash(js)}; style-src ${hash(css)} ${hash(noscript)}; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'`;
 
-  const head = await read('src/head.html');
+  const [head, share, writing] = [await read('src/head.html'), await read('src/share.html'), await json('content/writing.json')];
   const page = async (file, values) => fill(await read('src', file), { ...values, js, head: fill(head, { csp, css, noscript, title: values.title }).trim() });
   const description = 'i build stuff, lowkey because something annoyed me or i just got curious how shi works. mostly software so far, getting into electronics rn.';
-  const [index, missing] = await Promise.all([
+  const shared = values => fill(share, { site: URL_, ...values }).trim();
+  const [index, missing, ...posts] = await Promise.all([
     page('index.html', {
-      title: 'nathan', description, url: URL_, repo: `https://github.com/${REPO}`,
+      title: 'nathan', share: shared({ title: 'nathan', description, url: `${URL_}/`, type: 'website' }), wrote: renderWriting(writing), repo: `https://github.com/${REPO}`,
       made: renderMade(await json('content/made.json')), log: renderLog(await json('content/log.json')),
       fixed: renderFixed(pulls, fixes), guests: renderGuests(guests),
     }),
     page('404.html', { title: 'not found' }),
+    ...writing.map(async w => {
+      const title = escape(w.title);
+      return page('writing.html', {
+        title, date: w.date, day: day(w.date), body: (await read('content/writing', `${w.slug}.html`)).trim(),
+        share: shared({ title, description: escape(w.about), url: `${URL_}/${w.slug}/`, type: 'article' }),
+      });
+    }),
   ]);
 
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   await cp(join(ROOT, 'src/static'), out, { recursive: true });
+  const urls = ['/', ...writing.map(w => `/${w.slug}/`)].map(path => `<url><loc>${URL_}${path}</loc></url>`).join('');
+  await Promise.all(writing.map(w => mkdir(join(out, w.slug))));
   await Promise.all([
+    ...writing.map((w, i) => writeFile(join(out, w.slug, 'index.html'), posts[i])),
     writeFile(join(out, 'index.html'), index),
     writeFile(join(out, '404.html'), missing),
     writeFile(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${URL_}/sitemap.xml\n`),
-    writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${URL_}/</loc></url></urlset>\n`),
+    writeFile(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`),
   ]);
   return { pulls: pulls.length, guests: guests.length, bytes: Buffer.byteLength(index) };
 }

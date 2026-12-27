@@ -12,6 +12,7 @@ no framework, no tracking. about 11 KB compressed plus one font.
 
 - projects: [`content/made.json`](content/made.json)
   (`why` is optional. `shape` is what the room turns into when you point at it (or a small copy next to it, if you've scrolled past the room), they're drawn in [`shapes.js`](src/js/shapes.js))
+- writing: a line in [`content/writing.json`](content/writing.json) and the text in `content/writing/<slug>.html`, which ends up at `/<slug>/`
 - electronics log: [`content/log.json`](content/log.json)
 - which fixes show first or get left out: [`content/fixes.json`](content/fixes.json)
 - intro: [`src/index.html`](src/index.html)

@@ -28,6 +28,11 @@ button{font:inherit;color:var(--link);background:none;border:0;padding:0;cursor:
 .lead{margin-bottom:1.1rem}
 .why{display:block;color:var(--soft)}
 .text li:has(.why){margin-bottom:.7rem}
+article{margin-top:2.5rem}
+article h1{font-size:2rem;letter-spacing:-.015em;line-height:1.15;text-wrap:balance}
+article>p{margin-top:1.1rem;font-size:1.125rem;line-height:1.55}
+article .date{margin-top:.4rem;font-size:1rem;color:var(--soft)}
+figure{margin:2rem 0}
 h2{font-size:1.5rem;letter-spacing:-.01em;margin:3rem 0 1rem}
 section{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:0 1.5rem;margin-bottom:1.1rem}
 h3{color:var(--soft);font-weight:400;overflow-wrap:anywhere}
@@ -37,9 +42,9 @@ li img{display:block;max-width:100%;height:auto;margin:.5rem 0 .75rem}
 a{color:var(--link);text-decoration:none}
 a:visited{color:var(--seen)}
 a:hover,button:hover,summary:hover{text-decoration:underline;text-underline-offset:.18em}
-.about a:hover,.intro a:hover,.text a:hover{text-decoration-color:currentColor}
+.about a:hover,.intro a:hover,.text a:hover,article a:hover,nav a:hover{text-decoration-color:currentColor}
 .about a,.controls a{color:var(--link)}
-.about a,.intro a,.text a{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-decoration-thickness:1px;text-underline-offset:.18em}
+.about a,.intro a,.text a,article a,nav a{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-decoration-thickness:1px;text-underline-offset:.18em}
 a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 summary{cursor:pointer;width:fit-content}
 summary span{color:var(--soft)}

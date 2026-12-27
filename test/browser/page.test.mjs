@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { test, expect, settled } from './util.mjs';
+import { test, expect, settled, overlap } from './util.mjs';
 
-for (const path of ['/', '/not/a/page']) test(`${path} has no accessibility problems or sideways scroll`, async ({ page }) => {
+for (const path of ['/', '/seeing-with-radio/', '/not/a/page']) test(`${path} has no accessibility problems or sideways scroll`, async ({ page }) => {
   await page.goto(path);
   await settled(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -22,6 +22,21 @@ test('kitty is folded away and opens', async ({ page }) => {
   await expect(links).toHaveCount(0);
   await page.getByText('a terminal, 42 fixes').click();
   await expect(links).toHaveCount(42);
+});
+
+test('the radio page opens from home, and adding radios brings the word out', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'seeing people with radio' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('seeing people with radio');
+  await settled(page);
+  expect(await page.evaluate(() => room.radios)).toBe(12);
+  expect(await overlap(page)).toBeLessThan(0.6);
+  await page.getByRole('slider').fill('72');
+  await expect(page.locator('#count')).toHaveText('72 radios');
+  await settled(page);
+  expect(await overlap(page)).toBeGreaterThan(0.85);
+  await page.getByRole('link', { name: 'nathan', exact: true }).click();
+  await expect(page).toHaveTitle('nathan');
 });
 
 test('a wrong address gives a 404', async ({ page }) => {
