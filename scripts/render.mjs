@@ -16,7 +16,7 @@ const groupBy = (items, key) => items.reduce((m, i) => m.set(key(i), [...(m.get(
 export function renderMade(made) {
   const groups = groupBy(made, m => m.kind);
   return '<h2>made</h2>\n' + [...groups].map(([kind, items]) =>
-    section(kind, list(items.map(m => `<a href="${safeUrl(m.url)}"${m.shape ? ` data-shape="${escape(m.shape)}"` : ''}>${escape(m.name)}</a>, ${escape(m.about)}`), ' class="text"'))).join('\n');
+    section(kind, list(items.map(m => `<a href="${safeUrl(m.url)}"${m.shape ? ` data-shape="${escape(m.shape)}"` : ''}>${escape(m.name)}</a>, ${escape(m.about)}${m.why ? `<span class="why">${escape(m.why)}</span>` : ''}`), ' class="text"'))).join('\n');
 }
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -55,16 +55,14 @@ export function groupFixes(pulls, { first = {}, skip = {} } = {}) {
   }).sort((a, b) => b.items.length - a.items.length || a.repo.toLowerCase().localeCompare(b.repo.toLowerCase()));
 }
 
+// just the project and how many, the actual list is folded. most people only want the overview.
 export function renderFixed(pulls, config = {}) {
-  const groups = groupFixes(pulls, config), show = config.show ?? 4;
-  if (!groups.length) return '';
+  const groups = groupFixes(pulls, config), total = groups.reduce((n, g) => n + g.items.length, 0);
+  if (!total) return '';
   const link = p => `<a href="${safeUrl(p.url)}">${escape(tidyTitle(p.title))}</a>`;
-  return '<h2>fixed</h2>\n' + groups.map(({ repo, items }) => {
-    const name = repo.split('/')[1];
-    // hiding a single line behind "1 more" would be silly.
-    if (items.length <= show + 1) return section(name, list(items.map(link)));
-    const rest = items.slice(show);
-    return section(name, `<div>${list(items.slice(0, show).map(link))}<details><summary>${rest.length} more</summary>${list(rest.map(link))}</details></div>`);
+  return `<h2>fixed</h2>\n<p class="lead">i also fix bugs in other people's projects, ${total} so far.</p>\n` + groups.map(({ repo, items }) => {
+    const about = config.about?.[repo], many = `${items.length} fix${items.length > 1 ? 'es' : ''}`;
+    return section(repo.split('/')[1], `<details><summary>${about ? `${escape(about)}, ` : ''}<span>${many}</span></summary>${list(items.map(link))}</details>`);
   }).join('\n');
 }
 

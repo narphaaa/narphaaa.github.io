@@ -1,6 +1,15 @@
 {
   "author": "narphaaa",
-  "show": 4,
+  "about": {
+    "kovidgoyal/kitty": "a terminal",
+    "jqlang/jq": "reads and edits JSON in the terminal",
+    "fastfetch-cli/fastfetch": "shows your system info",
+    "vicinaehq/vicinae": "an app launcher",
+    "dandavison/delta": "makes git diffs easier to read",
+    "ajayyy/SponsorBlock": "skips sponsors on youtube",
+    "bflycomputer/pond-interface": "the desktop for pond",
+    "web-scrobbler/web-scrobbler": "keeps track of what you listen to"
+  },
   "first": {
     "kovidgoyal/kitty": [11209, 11145, 11164, 11154]
   },

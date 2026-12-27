@@ -198,6 +198,40 @@ test('pointing at each project turns the room into it, then back', async ({ page
   await page.waitForFunction(m => room.actual.join() === m, mine.join());
 });
 
+test('a small room shows up next to a project once the real one is scrolled away', async ({ page }) => {
+  const small = page.locator('canvas.small'), link = page.locator('[data-shape]').last();
+  const ink = () => small.evaluate(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v));
+  const mine = await page.evaluate(() => room.actual.join());
+  for (const [width, height] of [[1200, 900], [1366, 768], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await link.evaluate(a => a.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(small).toBeHidden();
+    await link.hover();
+    await expect(small).toBeInViewport({ ratio: 1 });
+    await settled(page);
+    expect(await ink()).toBe(true);
+    const box = await small.boundingBox(), text = await page.locator('main').boundingBox();
+    expect(box.x, 'clear of the text').toBeGreaterThan(text.x + text.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await page.mouse.move(5, 5);
+    await expect(small).toBeHidden();
+  }
+  // no space for it: nothing covers the text and the room stays as it was.
+  await page.setViewportSize({ width: 900, height: 700 });
+  await link.evaluate(a => a.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await link.hover();
+  await page.waitForTimeout(300);
+  await expect(small).toBeHidden();
+  expect(await page.evaluate(() => room.actual.join())).toBe(mine);
+});
+
+test('the small room stays away while the real one is on screen', async ({ page }) => {
+  const mine = await page.evaluate(() => room.actual.join());
+  await page.locator('[data-shape]').first().hover();
+  await page.waitForFunction(m => room.actual.join() !== m, mine);
+  await expect(page.locator('canvas.small')).toBeHidden();
+});
+
 test('tabbing to a project works like pointing at it', async ({ page }) => {
   const mine = await page.evaluate(() => room.actual.join());
   await page.getByRole('link', { name: 'twitter' }).focus();

@@ -45,7 +45,7 @@ function tick(now) {
   }
   if (age === 1) opening = false;
   aim(age);
-  if (stale) { draw(g, camera, room, person, colour, canvas.width / canvas.clientWidth); stale = false; }
+  if (stale) { draw(g, camera, room, person, colour, canvas.width / canvas.clientWidth); drawSmall(); stale = false; }
   if (left > 0 || age < 1) wake(); else before = 0;
 }
 
@@ -199,20 +199,45 @@ copy?.addEventListener('click', async () => {
 say?.addEventListener('input', () => { forget(); const text = tidy(say.value); show(text, text ? SAYS.typed : SAYS.word); });
 say?.addEventListener('keydown', e => { if (e.key === 'Enter') say.blur(); });
 
+// a small copy of the room, next to the project you're pointing at, for when the real one's scrolled away.
+const small = document.createElement('canvas'), smallView = new Camera();
+small.className = 'small'; small.hidden = true;
+small.setAttribute('aria-hidden', 'true');
+document.body.append(small);
+smallView.yaw = 0.2; smallView.pitch = 0.92;
+
+function drawSmall() {
+  if (!small.hidden) draw(small.getContext('2d'), smallView, room, null, colour, small.width / small.clientWidth);
+}
+
+// puts it in the empty space on the right. false if there isn't enough.
+function placeSmall(link) {
+  const page = canvas.getBoundingClientRect(), at = link.getBoundingClientRect(), gap = 24;
+  const width = Math.min(320, document.documentElement.clientWidth - page.right - 2 * gap), height = width / 2.35;
+  if (width < 160) return false;
+  const top = Math.min(innerHeight - height - 8, Math.max(8, at.top + at.height / 2 - height / 2));
+  Object.assign(small.style, { left: `${page.right + gap + scrollX}px`, top: `${top + scrollY}px`, width: `${width}px`, height: `${height}px` });
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  small.width = Math.round(width * ratio); small.height = Math.round(height * ratio);
+  return true;
+}
+
 // point at a project and the room turns into it. there's a short wait each way so passing over is free.
 let soon = 0;
-function look(shape) {
+function look(link) {
   clearTimeout(soon);
   soon = setTimeout(() => {
-    if (shape && (calm.matches || canvas.getBoundingClientRect().bottom < 80)) return;
-    preview = shape ? paint(shapes[shape]) : null;
+    if (link && calm.matches) return;
+    const { bottom, height } = canvas.getBoundingClientRect(), away = bottom < height * 0.6;
+    small.hidden = !(link && away && placeSmall(link));
+    preview = link && (!away || !small.hidden) ? paint(shapes[link.dataset.shape]) : null;
     changed();
-  }, shape ? 90 : 220);
+  }, link ? 90 : 220);
 }
 for (const a of document.querySelectorAll('[data-shape]')) {
-  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') look(a.dataset.shape); });
+  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') look(a); });
   a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') look(null); });
-  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) look(a.dataset.shape); });
+  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) look(a); });
   a.addEventListener('blur', () => { if (preview) look(null); });
 }
 

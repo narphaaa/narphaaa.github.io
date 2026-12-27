@@ -11,7 +11,7 @@ no framework, no tracking. about 11 KB compressed plus one font.
 ## changing stuff
 
 - projects: [`content/made.json`](content/made.json)
-  (`shape` is what the room turns into when you point at it, they're drawn in [`shapes.js`](src/js/shapes.js))
+  (`why` is optional. `shape` is what the room turns into when you point at it (or a small copy next to it, if you've scrolled past the room), they're drawn in [`shapes.js`](src/js/shapes.js))
 - electronics log: [`content/log.json`](content/log.json)
 - which fixes show first or get left out: [`content/fixes.json`](content/fixes.json)
 - intro: [`src/index.html`](src/index.html)
@@ -40,8 +40,8 @@ hidden until there's something in it:
 
 merged PRs to other people's public repos show up by themselves the next morning. in `content/fixes.json`:
 
-- `show`: how many per project before the rest gets folded
-- `first`: PR numbers to put at the top
+- `about`: what the project is, in a few words
+- `first`: PR numbers to put at the top when it's opened
 - `skip`: a repo (`"owner/repo"`) or one PR (`"owner/repo#123"`) to leave out, and why
 
 ### guestbook

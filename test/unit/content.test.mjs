@@ -17,7 +17,7 @@ test('the real content files are valid', async () => {
   for (const { name, shape } of made) assert.ok(!shape || shape in shapes, `${name} wants a shape called ${shape}, which isn't in shapes.js`);
   renderLog(log);
   for (const { photo } of log) if (photo) await access(new URL(`src/static/photos/${photo}`, root));
-  assert.ok(fixes.author && fixes.show > 0);
+  assert.ok(fixes.author);
 });
 
 test('titles are tidied without breaking command names', () => {
@@ -38,11 +38,13 @@ test('fixes are grouped, ordered and filtered', () => {
   assert.deepEqual(groups.map(g => [g.repo, ...g.items.map(i => i.number)]), [['b/big', 2, 3, 1], ['a/one', 1]]);
 });
 
-test('long lists fold, and one spare line does not', () => {
-  const many = n => Array.from({ length: n }, (_, i) => pull('b/big', i + 1));
-  assert.match(renderFixed(many(6), { show: 4 }), /<summary>2 more<\/summary>/);
-  assert.doesNotMatch(renderFixed(many(5), { show: 4 }), /<details>/);
-  assert.equal((renderFixed(many(6), { show: 4 }).match(/<a /g)).length, 6);
+test('each project is one line with its fixes folded inside', () => {
+  const html = renderFixed([pull('b/big', 1), pull('b/big', 2), pull('a/new', 1)], { about: { 'b/big': 'a <thing>' } });
+  assert.match(html, /projects, 3 so far\./);
+  assert.match(html, /<h3>big<\/h3><details><summary>a &lt;thing&gt;, <span>2 fixes<\/span>/);
+  assert.match(html, /<h3>new<\/h3><details><summary><span>1 fix<\/span>/, 'works without a description');
+  assert.equal(html.match(/<a /g).length, 3);
+  assert.equal(renderFixed([]), '');
 });
 
 test('text from other people cannot become HTML', () => {

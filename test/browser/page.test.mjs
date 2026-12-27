@@ -19,8 +19,8 @@ test('no sideways scroll on a very small phone', async ({ page }) => {
 test('kitty is folded away and opens', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('section', { has: page.getByRole('heading', { name: 'kitty' }) }).getByRole('link');
-  await expect(links).toHaveCount(4);
-  await page.getByText('38 more').click();
+  await expect(links).toHaveCount(0);
+  await page.getByText('a terminal, 42 fixes').click();
   await expect(links).toHaveCount(42);
 });
 

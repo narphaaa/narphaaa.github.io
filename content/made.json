@@ -1,8 +1,8 @@
 [
-  { "kind": "radio", "name": "RTI simulator", "url": "https://0xnath-rti.vercel.app", "about": "the full version of the thing up there, in C++", "shape": "person" },
-  { "kind": "web", "name": "locus", "url": "https://locusmaths.co.uk", "about": "further maths exam practice", "shape": "graph" },
-  { "kind": "web", "name": "willitrun", "url": "https://narphaaa.github.io/willitrun/", "about": "checks if your GPU can run an AI model", "shape": "gpu" },
+  { "kind": "radio", "name": "RTI simulator", "url": "https://0xnath-rti.vercel.app", "about": "finds people in a room using just radio signals", "why": "i got curious how you can basically see stuff with only signals. the thing up there is a small version of it.", "shape": "person" },
+  { "kind": "web", "name": "locus", "url": "https://locusmaths.co.uk", "about": "all the further maths exam resources in one place", "why": "i hated going to different places to find them, so i put them together and organised them.", "shape": "graph" },
+  { "kind": "web", "name": "willitrun", "url": "https://narphaaa.github.io/willitrun/", "about": "checks if your GPU can run an AI model", "why": "i was working it out by hand every time.", "shape": "gpu" },
   { "kind": "desktop", "name": "veilbrowse", "url": "https://veilbrowse.dev", "about": "separate browser profiles for linux", "shape": "windows" },
-  { "kind": "desktop", "name": "cinder plugins", "url": "https://github.com/cindermod/cinder/pulls?q=is%3Apr+author%3Anarphaaa+is%3Amerged", "about": "for discord's new native app", "shape": "plug" },
-  { "kind": "desktop", "name": "typegg activity", "url": "https://github.com/PreMiD/Activities/pull/11628", "about": "shows your races on discord", "shape": "keyboard" }
+  { "kind": "desktop", "name": "cinder plugins", "url": "https://github.com/cindermod/cinder/pulls?q=is%3Apr+author%3Anarphaaa+is%3Amerged", "about": "worked on 70+ of them, for discord's new native app", "shape": "plug" },
+  { "kind": "desktop", "name": "typegg activity", "url": "https://github.com/PreMiD/Activities/pull/11628", "about": "shows your typing races on discord", "shape": "keyboard" }
 ]
