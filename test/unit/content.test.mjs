@@ -71,16 +71,17 @@ test('only approved, untouched, valid drawings get into the guestbook', () => {
 
 const reply = data => ({ ok: true, status: 200, json: async () => ({ data }) });
 test('GitHub results are paged through', async () => {
-  const node = n => ({ number: n, title: 't', url: 'https://github.com/a/b/pull/1', mergedAt: '2026-01-01T00:00:00Z', repository: { nameWithOwner: 'a/b' } });
+  const node = n => ({ number: n, title: 't', url: 'https://github.com/a/b/pull/1', mergedAt: '2026-01-01T00:00:00Z', repository: { nameWithOwner: 'a/b', isPrivate: false, owner: { login: 'a' } } });
   const fetch = async (_, { body }) => {
     const { query, variables } = JSON.parse(body);
     if (query.includes('issues(')) return reply({ repository: { issues: { nodes: [issue()], pageInfo: { hasNextPage: false } } } });
-    return reply({ search: variables.after ? { nodes: [node(2), {}], pageInfo: { hasNextPage: false } } : { nodes: [node(1)], pageInfo: { hasNextPage: true, endCursor: 'x' } } });
+    return reply({ user: { pullRequests: variables.after ? { nodes: [node(2), null], pageInfo: { hasNextPage: false } } : { nodes: [node(1)], pageInfo: { hasNextPage: true, endCursor: 'x' } } } });
   };
-  const got = await fetchAll({ token: 't', author: 'a', repo: 'a/b', fetch });
+  const got = await fetchAll({ token: 't', author: 'me', repo: 'me/site', fetch });
   assert.deepEqual(got.pulls.map(p => p.number), [1, 2]);
   assert.equal(got.guests.length, 1);
-  assert.deepEqual(readPulls([null, {}]), []);
+  const from = (login, isPrivate) => ({ ...node(3), repository: { nameWithOwner: `${login}/r`, isPrivate, owner: { login } } });
+  assert.deepEqual(readPulls([null, from('Me', false), from('them', true)], 'me'), [], 'own and private repos stay out');
 });
 
 test('a bad token fails with a clear message instead of building an empty page', async () => {

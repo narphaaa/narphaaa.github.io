@@ -3,9 +3,11 @@ import { decode } from '../src/js/codec.js';
 
 export const LABEL = 'guestbook', MAX_GUESTS = 60;
 
-const PULLS = `query($q:String!,$after:String){search(query:$q,type:ISSUE,first:100,after:$after){
-  pageInfo{hasNextPage endCursor}
-  nodes{... on PullRequest{number title url mergedAt repository{nameWithOwner}}}}}`;
+// Not search(): with the token GitHub Actions gets, that quietly leaves out every repo but this one.
+const PULLS = `query($author:String!,$after:String){user(login:$author){
+  pullRequests(states:MERGED,first:100,after:$after,orderBy:{field:CREATED_AT,direction:DESC}){
+    pageInfo{hasNextPage endCursor}
+    nodes{number title url mergedAt repository{nameWithOwner isPrivate owner{login}}}}}}`;
 
 const GUESTS = `query($owner:String!,$name:String!,$label:String!,$after:String){repository(owner:$owner,name:$name){
   issues(labels:[$label],first:50,after:$after,orderBy:{field:CREATED_AT,direction:DESC}){
@@ -13,8 +15,10 @@ const GUESTS = `query($owner:String!,$name:String!,$label:String!,$after:String)
     nodes{number body lastEditedAt author{login}
       timelineItems(itemTypes:[LABELED_EVENT],last:50){nodes{... on LabeledEvent{createdAt label{name}}}}}}}}`;
 
-export function readPulls(nodes) {
-  return nodes.filter(n => n?.mergedAt).map(n => ({ repo: n.repository.nameWithOwner, number: n.number, title: n.title, url: n.url, mergedAt: n.mergedAt }));
+// Only other people's public repos. A token on your own computer can see your private ones too.
+export function readPulls(nodes, author) {
+  const theirs = n => n?.mergedAt && !n.repository.isPrivate && n.repository.owner.login.toLowerCase() !== author.toLowerCase();
+  return nodes.filter(theirs).map(n => ({ repo: n.repository.nameWithOwner, number: n.number, title: n.title, url: n.url, mergedAt: n.mergedAt }));
 }
 
 // Anyone can open an issue, so nothing in it is trusted. Only the owner can add the label, and an issue
@@ -59,8 +63,8 @@ export async function fetchAll({ token, author, repo, fetch = globalThis.fetch }
   };
   const [owner, name] = repo.split('/');
   const [pulls, guests] = await Promise.all([
-    pages(PULLS, { q: `author:${author} is:pr is:merged is:public -user:${author}` }, d => d.search),
+    pages(PULLS, { author }, d => d.user.pullRequests),
     pages(GUESTS, { owner, name, label: LABEL }, d => d.repository?.issues ?? { nodes: [], pageInfo: {} }),
   ]);
-  return { pulls: readPulls(pulls), guests: readGuests(guests) };
+  return { pulls: readPulls(pulls, author), guests: readGuests(guests) };
 }
