@@ -35,8 +35,8 @@ export async function build({ data, out = join(ROOT, 'dist') } = {}) {
   const hash = text => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
   const csp = `default-src 'none'; script-src ${hash(js)}; style-src ${hash(css)} ${hash(noscript)}; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'`;
 
-  const [head, share, writing] = [await read('src/head.html'), await read('src/share.html'), await json('content/writing.json')];
-  const page = async (file, values) => fill(await read('src', file), { ...values, js, head: fill(head, { csp, css, noscript, title: values.title }).trim() });
+  const [head, share, socials, writing] = [await read('src/head.html'), await read('src/share.html'), (await read('src/socials.html')).trim(), await json('content/writing.json')];
+  const page = async (file, values) => fill(await read('src', file), { ...values, js, socials, head: fill(head, { csp, css, noscript, title: values.title }).trim() });
   const description = 'i build stuff, lowkey because something annoyed me or i just got curious how shi works. mostly software so far, getting into electronics rn.';
   const shared = values => fill(share, { site: URL_, ...values }).trim();
   const [index, missing, ...posts] = await Promise.all([

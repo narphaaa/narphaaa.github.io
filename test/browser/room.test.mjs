@@ -234,7 +234,7 @@ test('the small room stays away while the real one is on screen', async ({ page 
 
 test('tabbing to a project works like pointing at it', async ({ page }) => {
   const mine = await page.evaluate(() => room.actual.join());
-  await page.getByRole('link', { name: 'twitter' }).focus();
+  await page.locator('.intro').getByRole('link', { name: 'twitter' }).focus();
   await page.keyboard.press('Tab');
   await page.waitForFunction(m => room.actual.join() !== m, mine);
 });

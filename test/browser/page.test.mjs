@@ -39,6 +39,18 @@ test('the radio page opens from home, and adding radios brings the word out', as
   await expect(page).toHaveTitle('nathan');
 });
 
+test('github and twitter are easy to find on every page', async ({ page }) => {
+  for (const [path, places] of [['/', ['.intro', 'footer']], ['/seeing-with-radio/', ['footer']]]) {
+    await page.goto(path);
+    for (const place of places) for (const [name, href] of [['github narphaaa', 'https://github.com/narphaaa'], ['twitter @narphaaa', 'https://x.com/narphaaa']]) {
+      const link = page.locator(place).getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', href);
+      expect((await link.boundingBox()).height, 'big enough to tap').toBeGreaterThanOrEqual(24);
+      expect((await link.locator('svg').boundingBox()).width).toBeGreaterThan(16);
+    }
+  }
+});
+
 test('a wrong address gives a 404', async ({ page }) => {
   const r = await page.goto('/nope');
   expect(r.status()).toBe(404);

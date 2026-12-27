@@ -16,6 +16,7 @@ no framework, no tracking. about 11 KB compressed plus one font.
 - electronics log: [`content/log.json`](content/log.json)
 - which fixes show first or get left out: [`content/fixes.json`](content/fixes.json)
 - intro: [`src/index.html`](src/index.html)
+- github and twitter links, top and bottom: [`src/socials.html`](src/socials.html)
 - colours and spacing: [`src/style.css`](src/style.css)
 
 editing on github is fine, it's live a couple of minutes after you commit. if a test fails the old version stays up.
