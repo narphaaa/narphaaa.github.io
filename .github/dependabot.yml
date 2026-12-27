@@ -1,4 +1,4 @@
-# One pull request a month with every update in it. The tests run on it before you merge.
+# one pull request a month with every update in it. the tests run on it before you merge.
 version: 2
 updates:
   - package-ecosystem: npm

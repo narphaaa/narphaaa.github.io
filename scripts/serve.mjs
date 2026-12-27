@@ -1,5 +1,5 @@
 // npm run dev: builds, serves on http://localhost:4173, and rebuilds when a file changes.
-// The tests use it too, with --data for fixed content and --once to skip watching.
+// the tests use it too, with --data for fixed content and --once to skip watching.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { watch } from 'node:fs';
@@ -14,7 +14,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const { values } = parseArgs({ options: { data: { type: 'string' }, out: { type: 'string', default: join(ROOT, 'dist') }, port: { type: 'string', default: '4173' }, once: { type: 'boolean' } } });
 const TYPES = { '.html': 'text/html; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
 
-// Ask GitHub once at the start, not on every save.
+// ask GitHub once at the start, not on every save.
 const data = values.data ? JSON.parse(await readFile(values.data, 'utf8')) : await fetchAll({
   token: process.env.GITHUB_TOKEN ?? execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim(),
   author: JSON.parse(await readFile(join(ROOT, 'content/fixes.json'), 'utf8')).author, repo: REPO });

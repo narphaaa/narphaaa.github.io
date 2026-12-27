@@ -1,58 +1,60 @@
-# How the room works
+# how the room works
 
-The top of the page is a small version of [my RTI simulator](https://github.com/narphaaa/rti-simulator). RTI stands for radio tomographic imaging: working out what's in a room from how it gets in the way of radio signals. A CT scan does the same with X-rays.
+it's a small 2D version of [my rti simulator](https://github.com/narphaaa/rti-simulator). rti is radio tomographic imaging, so working out what's in a room from how it blocks radio signals. like a CT scan but with radio instead of X-rays.
 
-## The idea
+## the idea
 
-Put radios around the walls and have each one listen to the others. When something stands between two of them, that signal gets weaker. One weak link only says "there's something along this line". With enough lines crossing at different angles, only one arrangement of stuff explains them all.
+put radios around the walls and have them all listen to each other. if something's between two of them, that signal gets weaker. one weak link only tells you something's on that line, but with enough lines crossing at different angles you can work out where everything is.
 
-The page has 72 radios. Pairs on the same wall are skipped, since they'd only see along the wall, which leaves 1,744 links.
+there's 72 radios. pairs on the same wall get skipped (they'd only see along the wall), which leaves 1,744 links.
 
-## The maths
+## the maths
 
-The room is a grid of 128 × 36 cells. Each cell has a number from 0 (empty) to 1 (solid). Then
+the room is a 128 × 36 grid, each cell goes from 0 (empty) to 1 (solid).
 
 ```
-y = W x
+y = Wx
 ```
 
-- `x` is the 4,608 cells, which is what we want to know
-- `y` is how much each of the 1,744 links was weakened, which is what the radios measure
-- `W` says how far link *i* travels through cell *k*, found with Siddon's algorithm by cutting each line wherever it crosses the grid
+- `x`: the 4,608 cells, what we want
+- `y`: how much each of the 1,744 links got weaker, what the radios measure
+- `W`: how far link i goes through cell k, from Siddon's algorithm
 
-There are more unknowns than measurements, so you can't just invert `W`. The page starts with an empty room and keeps correcting it:
+there's more unknowns than measurements so you can't just invert `W`. it starts with an empty room and keeps correcting it:
 
-1. Work out what the links would measure if the current guess were right.
-2. Compare that with the real measurements.
-3. Spread each link's error back over the cells it passes through.
-4. Keep every cell between 0 and 1.
+1. work out what the links would measure if the current guess was right
+2. compare with the real measurements
+3. spread each link's error back over the cells it goes through
+4. keep every cell between 0 and 1
 
-This is called SIRT. Each round also carries on a little in the direction it was already moving, which gets there much faster. Step 4 matters more than it looks: knowing that nothing can be emptier than empty makes up for a lot of missing measurements.
+this is SIRT, with some momentum so it gets there faster. step 4 does a lot, knowing nothing can be emptier than empty makes up for a lot of the missing measurements.
 
-A round takes about a third of a millisecond on a desktop PC. The page runs around 360 a second while something is changing and stops when it's done. It starts slowly when the page opens so you can watch.
+one round takes about 0.3ms on my pc. it does around 360 a second while something's changing, then stops. it starts slow on purpose so you can watch it.
 
-The 3D simulator uses Tikhonov regularisation instead, which solves the whole thing in one go. That's fine for one picture, but this has to keep up with your cursor.
+the 3D one uses Tikhonov regularisation, which solves it in one go. fine for one picture, but this has to keep up with your cursor.
 
-## The picture
+## the picture
 
-How solid a cell is becomes its height, and it's all drawn as squares on a 2D canvas. The leftover specks between the letters are real mistakes in the reconstruction. Values are pushed towards flat or full height so the roofs come out clean, but nothing is added that the solver didn't find.
+how solid a cell is = how tall it gets. the specks between the letters are real mistakes in the reconstruction. heights get pushed towards flat or full so the tops look clean, but nothing's added that the solver didn't find.
 
-When you move through the name, the *actual* contents of the room are bent around you, the links are measured again, and the solver has to catch up. When you change the number of radios it starts again from nothing, because the old picture would be cheating.
+when you walk through it, what's actually in the room bends around you, the links get measured again and the solver has to catch up. changing the number of radios starts it from nothing, bc keeping the old picture would be cheating.
 
-## What's not real
+## what's not real
 
-- There are no actual radios. The page simulates the measurements, then solves them without looking at the original.
-- The same simple model makes the measurements and solves them, and there's no noise. That makes it much easier than real life.
-- Real signals bounce off walls and bend around things. They don't travel in thin straight lines, so a real version would be far blurrier.
+- there's no actual radios. the page simulates the measurements, then solves them without looking at the original
+- the same simple model makes the measurements and solves them, with no noise, so it's way easier than real life
+- real signals bounce off walls and bend around things, so a real one would be a lot blurrier
 
-## Drawings as text
+## drawings as text
 
-A drawing is stored as the lengths of its empty and solid stretches, or one bit per cell if that's shorter, and written in base64url. The longest possible one is 769 characters, so it fits in a link. The decoder only accepts exactly what the encoder would have written.
+a drawing is stored as the lengths of its empty and solid runs, or one bit per cell if that's shorter, then base64url. 769 characters max so it fits in a link. the decoder only takes exactly what the encoder would've written.
 
-## Trying it from the console
+## poking at it
+
+in the console:
 
 ```js
-room.solved   // what the radios think is in the room, row by row
+room.solved   // what the radios think is there, row by row
 room.actual   // what's really there
-room.links    // how many links there are
+room.links    // how many links
 ```

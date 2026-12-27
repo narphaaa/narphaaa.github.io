@@ -40,7 +40,7 @@ test('letters move out of the way and come back', async ({ page }) => {
 });
 
 test('drawing, clearing and getting the name back', async ({ page }) => {
-  const clear = page.getByRole('button', { name: 'Clear the room' }), copy = page.locator('#copy');
+  const clear = page.getByRole('button', { name: 'clear the room' }), copy = page.locator('#copy');
   await expect(copy).toBeHidden();
   await clear.click();
   await expect(page.locator('#what')).toHaveText(/empty/);
@@ -53,7 +53,7 @@ test('drawing, clearing and getting the name back', async ({ page }) => {
   expect(await overlap(page)).toBeGreaterThan(0.9);
   await clear.click();
   await expect(copy).toBeHidden();
-  await page.getByRole('button', { name: 'Put my name back' }).click();
+  await page.getByRole('button', { name: 'put my name back' }).click();
   await expect(page.locator('#what')).toHaveText(/my name/);
   await settled(page);
   expect(await overlap(page)).toBeGreaterThan(0.85);
@@ -61,16 +61,16 @@ test('drawing, clearing and getting the name back', async ({ page }) => {
 
 test('a copied link opens the same drawing for someone else', async ({ page, context, browser }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByRole('button', { name: 'Clear the room' }).click();
+  await page.getByRole('button', { name: 'clear the room' }).click();
   await drag(page, [30, 10], [90, 26]);
-  await page.getByRole('button', { name: 'Copy a link to it' }).click();
-  await expect(page.locator('#copy')).toHaveText('Copied');
+  await page.getByRole('button', { name: 'copy link' }).click();
+  await expect(page.locator('#copy')).toHaveText('copied');
   const link = await page.evaluate(() => navigator.clipboard.readText());
   expect(link).toContain('/#d=');
   const other = await (await browser.newContext()).newPage();
   await other.goto(link);
   await settled(other);
-  await expect(other.locator('#what')).toHaveText(/Someone drew this/);
+  await expect(other.locator('#what')).toHaveText(/^someone drew this/);
   expect(await solid(other, 60, 18)).toBe(1);
   expect(await overlap(other)).toBeGreaterThan(0.9);
   await other.context().close();
@@ -86,13 +86,13 @@ test('a broken link just shows the name', async ({ page }) => {
 
 test('the guestbook link carries the drawing to GitHub', async ({ page }) => {
   await drag(page, [30, 4], [90, 4]);
-  const href = await page.getByRole('link', { name: 'Leave it in the guestbook' }).getAttribute('href');
+  const href = await page.getByRole('link', { name: 'leave it in the guestbook' }).getAttribute('href');
   expect(href).toMatch(/^https:\/\/github\.com\/narphaaa\/narphaaa\.github\.io\/issues\/new\?/);
   expect(new URL(href).searchParams.get('body')).toMatch(/^drawing: [rb][\w-]+$/m);
 });
 
 test('a guestbook drawing goes back in the room', async ({ page }) => {
-  await page.getByRole('button', { name: 'Drawing by house-visitor' }).click();
+  await page.getByRole('button', { name: 'drawing by house-visitor' }).click();
   await expect(page.locator('#what')).toHaveText(/^house-visitor drew this/);
   await expect(page.locator('#room')).toBeInViewport();
   await settled(page);
@@ -100,7 +100,7 @@ test('a guestbook drawing goes back in the room', async ({ page }) => {
 });
 
 test('it all works from the keyboard', async ({ page }) => {
-  await page.getByRole('button', { name: 'Clear the room' }).click();
+  await page.getByRole('button', { name: 'clear the room' }).click();
   await page.locator('#room').focus();
   await page.keyboard.press('ArrowLeft');
   expect(await page.evaluate(() => room.person)).toEqual([62, 18]);

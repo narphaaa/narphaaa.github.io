@@ -1,11 +1,11 @@
-// 2D radio tomography. No DOM in here, so it can be tested on its own.
+// 2D radio tomography. no DOM in here, so it can be tested on its own.
 //
-// The room is a grid of GX by GY cells. Radios sit around the walls and every pair on
-// different walls is a link. A link is weakened by however much stuff it passes through:
+// the room is a grid of GX by GY cells. radios sit around the walls and every pair on
+// different walls is a link. a link is weakened by however much stuff it passes through:
 //
 //   y = W x      y: loss on each link, x: how solid each cell is, W: length of link i in cell k
 //
-// We know y and W and want x. See docs/how-the-room-works.md.
+// we know y and W and want x. see docs/how-the-room-works.md.
 
 export const GX = 128, GY = 36, CELLS = GX * GY;
 
@@ -41,7 +41,7 @@ export class Room {
     this.setRadios(radios);
   }
 
-  // Starts from a blank picture. The old one would still fit the links that are left, so keeping it
+  // starts from a blank picture. the old one would still fit the links that are left, so keeping it
   // would show an answer these radios could never have found by themselves.
   setRadios(n) {
     this.x = new Float32Array(CELLS);
@@ -71,7 +71,7 @@ export class Room {
     for (let k = 0; k < CELLS; k++) this.colInv[k] = this.colInv[k] ? 1 / this.colInv[k] : 0;
   }
 
-  // The only place that sees what is really in the room.
+  // the only place that sees what is really in the room.
   measure(actual) {
     const { cells, lengths, start, y } = this;
     for (let i = 0; i < y.length; i++) {
@@ -81,7 +81,7 @@ export class Room {
     }
   }
 
-  // One round of SIRT with momentum, keeping every cell between empty and solid.
+  // one round of SIRT with momentum, keeping every cell between empty and solid.
   step() {
     const { cells, lengths, start, y, rowInv, colInv, x, last, guess } = this;
     for (let k = 0; k < CELLS; k++) { guess[k] = x[k] + 0.88 * (x[k] - last[k]); last[k] = x[k]; x[k] = 0; }
@@ -111,7 +111,7 @@ export function stroke(into, [x0, y0], [x1, y1], radius) {
   for (let i = 0; i <= n; i++) disc(into, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, radius);
 }
 
-// Copies `from` into `to` with everything bent out of the way of someone standing at (px, py).
+// copies `from` into `to` with everything bent out of the way of someone standing at (px, py).
 const NEAR = 5, FAR = 15;
 export function stepAside(from, to, px, py) {
   const at = (c, q) => (c >= 0 && c < GX && q >= 0 && q < GY ? from[q * GX + c] : 0);

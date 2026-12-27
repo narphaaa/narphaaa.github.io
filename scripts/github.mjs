@@ -1,9 +1,9 @@
-// Gets merged pull requests and approved guestbook drawings from GitHub.
+// gets merged pull requests and approved guestbook drawings from GitHub.
 import { decode } from '../src/js/codec.js';
 
 export const LABEL = 'guestbook', MAX_GUESTS = 60;
 
-// Not search(): with the token GitHub Actions gets, that quietly leaves out every repo but this one.
+// not search(): with the token GitHub Actions gets, that quietly leaves out every repo but this one.
 const PULLS = `query($author:String!,$after:String){user(login:$author){
   pullRequests(states:MERGED,first:100,after:$after,orderBy:{field:CREATED_AT,direction:DESC}){
     pageInfo{hasNextPage endCursor}
@@ -15,13 +15,13 @@ const GUESTS = `query($owner:String!,$name:String!,$label:String!,$after:String)
     nodes{number body lastEditedAt author{login}
       timelineItems(itemTypes:[LABELED_EVENT],last:50){nodes{... on LabeledEvent{createdAt label{name}}}}}}}}`;
 
-// Only other people's public repos. A token on your own computer can see your private ones too.
+// only other people's public repos. a token on your own computer can see your private ones too.
 export function readPulls(nodes, author) {
   const theirs = n => n?.mergedAt && !n.repository.isPrivate && n.repository.owner.login.toLowerCase() !== author.toLowerCase();
   return nodes.filter(theirs).map(n => ({ repo: n.repository.nameWithOwner, number: n.number, title: n.title, url: n.url, mergedAt: n.mergedAt }));
 }
 
-// Anyone can open an issue, so nothing in it is trusted. Only the owner can add the label, and an issue
+// anyone can open an issue, so nothing in it is trusted. only the owner can add the label, and an issue
 // edited after that is dropped, or people could swap in a different drawing once theirs was approved.
 export function readGuests(nodes) {
   const out = [];

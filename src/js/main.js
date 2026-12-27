@@ -8,8 +8,8 @@ const slider = $('radios'), count = $('count'), what = $('what'), clear = $('cle
 const FACE = '"Atkinson Hyperlegible Next"', WORD = canvas.dataset.word;
 const SAYS = {
   word: what?.textContent,
-  sent: 'Someone drew this, and the radios around the edge are working out what it is.',
-  empty: 'The room is empty, so every signal gets through.',
+  sent: 'someone drew this.',
+  empty: "the room's empty.",
 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const colour = getComputedStyle(document.documentElement).getPropertyValue('--link').trim();
@@ -32,7 +32,7 @@ function tick(now) {
   before = now;
   const age = calm.matches ? 1 : Math.min(1, (now - began) / INTRO);
   if (left > 0) {
-    // Slow at first so you can watch it work, then as fast as is useful.
+    // slow at first so you can watch it work, then as fast as is useful.
     let n = Math.max(1, Math.round(dt / 1000 * (opening ? 60 + 300 * age * age : 360)));
     if (opening && calm.matches) n = left;
     n = Math.min(n, left);
@@ -45,7 +45,7 @@ function tick(now) {
   if (left > 0 || age < 1) wake(); else before = 0;
 }
 
-// Tips up from flat as the page opens, then turns a little as you scroll.
+// tips up from flat as the page opens, then turns a little as you scroll.
 function aim(age) {
   const e = 1 - (1 - age) ** 4, s = calm.matches ? 0 : Math.min(1, Math.max(0, scrollY / 500));
   const yaw = (canvas.clientWidth < 480 ? 0.12 : 0.2) * e + 0.4 * s, pitch = 1.5 - 0.58 * e - 0.3 * s;
@@ -70,9 +70,9 @@ function describe(says) {
   if (says && what) what.textContent = says;
   if (!clear) return;
   const any = isDrawn();
-  clear.textContent = showWord || any ? 'Clear the room' : 'Put my name back';
+  clear.textContent = showWord || any ? 'clear the room' : 'put my name back';
   copy.hidden = sign.hidden = !any;
-  copy.textContent = 'Copy a link to it';
+  copy.textContent = 'copy link';
   if (any) sign.href = signLink();
 }
 
@@ -87,8 +87,8 @@ function load(code, says) {
 }
 
 function signLink() {
-  const body = `Leave this as it is and press "Create". It shows up on the site once Nathan has had a look.\n\ndrawing: ${encode(stuffNow())}\n`;
-  return `${sign.dataset.issues}/new?${new URLSearchParams({ title: 'Guestbook drawing', body })}`;
+  const body = `leave this as it is and press create. it goes on the site once i've had a look.\n\ndrawing: ${encode(stuffNow())}\n`;
+  return `${sign.dataset.issues}/new?${new URLSearchParams({ title: 'guestbook drawing', body })}`;
 }
 
 function stuffNow() { return stuff.map((_, k) => Math.max(showWord ? word[k] : 0, drawn[k])); }
@@ -152,13 +152,13 @@ clear?.addEventListener('click', () => {
 
 copy?.addEventListener('click', async () => {
   history.replaceState(null, '', `#d=${encode(stuffNow())}`);
-  try { await navigator.clipboard.writeText(location.href); copy.textContent = 'Copied'; }
-  catch { copy.textContent = 'The link is in your address bar'; }
+  try { await navigator.clipboard.writeText(location.href); copy.textContent = 'copied'; }
+  catch { copy.textContent = "it's in your address bar"; }
 });
 
 for (const b of document.querySelectorAll('[data-drawing]')) b.addEventListener('click', () => {
   forget();
-  load(b.dataset.drawing, `${b.dataset.by} drew this, and the radios around the edge are working out what it is.`);
+  load(b.dataset.drawing, `${b.dataset.by} drew this.`);
   canvas.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
 });
 
@@ -174,7 +174,7 @@ new ResizeObserver(() => {
   stale = true; wake();
 }).observe(canvas);
 
-// Write the word into the grid with the page's own font, but don't wait forever for it.
+// write the word into the grid with the page's own font, but don't wait forever for it.
 await Promise.race([document.fonts.load(`800 30px ${FACE}`), new Promise(done => setTimeout(done, 1500))]).catch(() => {});
 {
   const c = new OffscreenCanvas(GX, GY), t = c.getContext('2d', { willReadFrequently: true });
@@ -189,7 +189,7 @@ await Promise.race([document.fonts.load(`800 30px ${FACE}`), new Promise(done =>
 }
 if (!fromHash()) changed();
 
-// For poking at from the console, and for the browser tests.
+// for poking at from the console, and for the browser tests.
 window.room = {
   get solved() { return room.x.slice(); }, get actual() { return actual.slice(); },
   get radios() { return room.radios.length; }, get links() { return room.links.length; },

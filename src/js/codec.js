@@ -1,9 +1,9 @@
-// Turns a drawing into a short string that fits in a link, and back.
+// turns a drawing into a short string that fits in a link, and back.
 //
 //   r + base64url    run lengths, starting with a run of empty cells
 //   b + base64url    one bit per cell, used when that is shorter
 //
-// Shared by the page (links) and the build (guestbook), so both agree on what is valid.
+// shared by the page (links) and the build (guestbook), so both agree on what is valid.
 // decode() is given text from strangers: it returns null for anything that isn't exactly right.
 import { CELLS, GX } from './solver.js';
 
@@ -53,11 +53,11 @@ export function decode(text) {
     }
     if (k !== CELLS || shift) return null;
   }
-  // One drawing, one spelling: refuse padding, junk on the end and so on.
+  // one drawing, one spelling: refuse padding, junk on the end and so on.
   return out.includes(1) && encode(out) === text ? out : null;
 }
 
-// Rows of solid cells as [x, y, length], for drawing thumbnails.
+// rows of solid cells as [x, y, length], for drawing thumbnails.
 export function rows(solid) {
   const out = [];
   for (let k = 0; k < CELLS; k++) {

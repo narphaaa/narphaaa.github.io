@@ -18,11 +18,15 @@ test('the real content files are valid', async () => {
 });
 
 test('titles are tidied without breaking command names', () => {
-  assert.equal(tidyTitle('fix(youtube): stop cutting `x`'), 'Stop cutting x');
-  assert.equal(tidyTitle('zsh completion: Fix file names'), 'zsh completion: Fix file names');
-  assert.equal(tidyTitle('icat kitten: Fix --place'), 'icat kitten: Fix --place');
+  assert.equal(tidyTitle('fix(youtube): stop cutting `x`'), 'stop cutting x');
+  assert.equal(tidyTitle('zsh completion: Fix file names'), 'zsh completion: fix file names');
+  assert.equal(tidyTitle('icat kitten: Fix --place'), 'icat kitten: fix --place');
   assert.equal(tidyTitle('notifications: show text'), 'notifications: show text');
   assert.equal(tidyTitle('fix: '), 'fix:');
+  assert.equal(tidyTitle("Don't cut URLs"), "don't cut URLs");
+  assert.equal(tidyTitle('NetIO: fixes the order'), 'NetIO: fixes the order');
+  assert.equal(tidyTitle('Zero-pad the year'), 'zero-pad the year');
+  assert.equal(tidyTitle('CUU stops early'), 'CUU stops early');
 });
 
 test('fixes are grouped, ordered and filtered', () => {
@@ -33,7 +37,7 @@ test('fixes are grouped, ordered and filtered', () => {
 
 test('long lists fold, and one spare line does not', () => {
   const many = n => Array.from({ length: n }, (_, i) => pull('b/big', i + 1));
-  assert.match(renderFixed(many(6), { show: 4 }), /<summary>2 more in big<\/summary>/);
+  assert.match(renderFixed(many(6), { show: 4 }), /<summary>2 more<\/summary>/);
   assert.doesNotMatch(renderFixed(many(5), { show: 4 }), /<details>/);
   assert.equal((renderFixed(many(6), { show: 4 }).match(/<a /g)).length, 6);
 });
@@ -50,7 +54,7 @@ test('the log is hidden while empty, newest first, and strict about mistakes', (
   assert.equal(renderLog([]), '');
   const html = renderLog([{ date: '2027-01-02', text: 'Older' }, { date: '2027-01-31', text: 'Newer', photo: 'led.jpg', alt: 'An LED' }]);
   assert.ok(html.indexOf('Newer') < html.indexOf('Older'));
-  assert.match(html, /31 Jan 2027/);
+  assert.match(html, /31 jan 2027/);
   assert.match(html, /<img src="\/photos\/led.jpg" alt="An LED"/);
   for (const bad of [{ date: '2027-02-30', text: 'x' }, { date: '1/2/27', text: 'x' }, { date: '2027-01-01' }, { date: '2027-01-01', text: 'x', photo: '../x.png', alt: 'x' }, { date: '2027-01-01', text: 'x', photo: 'x.png' }]) assert.throws(() => renderLog([bad]), JSON.stringify(bad));
 });

@@ -1,5 +1,5 @@
 // npm run build [-- --data file.json] [--out dir]
-// Builds the whole site into dist/. Without --data it asks GitHub for the latest fixes and guestbook.
+// builds the whole site into dist/. without --data it asks GitHub for the latest fixes and guestbook.
 import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -18,13 +18,13 @@ const read = (...p) => readFile(join(ROOT, ...p), 'utf8'), json = async (...p) =
 function token() {
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
   try { return execFileSync('gh', ['auth', 'token'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
-  catch { throw new Error('Set GITHUB_TOKEN or run "gh auth login". To build offline: npm run build -- --data test/fixtures/github.json'); }
+  catch { throw new Error('set GITHUB_TOKEN or run "gh auth login". to build offline: npm run build -- --data test/fixtures/github.json'); }
 }
 
 export async function build({ data, out = join(ROOT, 'dist') } = {}) {
   const fixes = await json('content/fixes.json');
   const { pulls, guests } = data ?? await fetchAll({ token: token(), author: fixes.author, repo: REPO });
-  if (!pulls.length) throw new Error('GitHub returned no pull requests, which cannot be right. Not building an empty page.');
+  if (!pulls.length) throw new Error('github returned no pull requests, that cant be right. not building an empty page');
 
   const [bundle, styles] = await Promise.all([
     esbuild.build({ entryPoints: [join(ROOT, 'src/js/main.js')], bundle: true, minify: true, format: 'esm', target: 'es2022', write: false }),
@@ -37,14 +37,14 @@ export async function build({ data, out = join(ROOT, 'dist') } = {}) {
 
   const head = await read('src/head.html');
   const page = async (file, values) => fill(await read('src', file), { ...values, js, head: fill(head, { csp, css, noscript, title: values.title }).trim() });
-  const description = 'I build things, mostly software so far, and I\'m getting into electronics.';
+  const description = 'i build things, mostly software so far, getting into electronics rn.';
   const [index, missing] = await Promise.all([
     page('index.html', {
-      title: 'Nathan', description, url: URL_, repo: `https://github.com/${REPO}`,
+      title: 'nathan', description, url: URL_, repo: `https://github.com/${REPO}`,
       made: renderMade(await json('content/made.json')), log: renderLog(await json('content/log.json')),
       fixed: renderFixed(pulls, fixes), guests: renderGuests(guests),
     }),
-    page('404.html', { title: 'Not found' }),
+    page('404.html', { title: 'not found' }),
   ]);
 
   await rm(out, { recursive: true, force: true });
@@ -64,6 +64,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const data = values.data && JSON.parse(await readFile(values.data, 'utf8'));
   try {
     const r = await build({ data, out: values.out });
-    console.log(`Built ${(r.bytes / 1024).toFixed(0)} KB from ${r.pulls} merged pull requests and ${r.guests} drawings.`);
+    console.log(`built ${(r.bytes / 1024).toFixed(0)} KB from ${r.pulls} merged pull requests and ${r.guests} drawings`);
   } catch (e) { console.error(e.message); process.exit(1); }
 }

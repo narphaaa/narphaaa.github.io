@@ -1,4 +1,4 @@
-// Draws the solved room as dots in 3D. How solid a cell is becomes its height.
+// draws the solved room as dots in 3D. how solid a cell is becomes its height.
 import { GX, GY, CELLS } from './solver.js';
 
 const TALL = 10, DISTANCE = 210;
@@ -7,7 +7,7 @@ export const AIM = TALL / 2;   // the height the pointer is taken to be at
 export class Camera {
   yaw = 0; pitch = 1.5; scale = 1; ox = 0; oy = 0;
 
-  // Fits the whole room into the canvas from the current angle.
+  // fits the whole room into the canvas from the current angle.
   fit(width, height, margin) {
     this.sy = Math.sin(this.yaw); this.cy = Math.cos(this.yaw);
     this.sp = Math.sin(this.pitch); this.cp = Math.cos(this.pitch);
@@ -22,7 +22,7 @@ export class Camera {
     this.oy = height / 2 - (y0 + y1) / 2 * this.scale;
   }
 
-  // Room to screen. The third value is how many pixels one cell covers there.
+  // room to screen. the third value is how many pixels one cell covers there.
   project(X, Y, H) {
     X -= GX / 2; Y -= GY / 2;
     const a = X * this.cy + Y * this.sy, b = Y * this.cy - X * this.sy;
@@ -30,7 +30,7 @@ export class Camera {
     return [this.ox + a * f, this.oy + (b * this.sp - H * this.cp) * f, f];
   }
 
-  // Screen to room, for a point known to be at height H.
+  // screen to room, for a point known to be at height H.
   unproject(px, py, H) {
     const u = (px - this.ox) / this.scale / DISTANCE, v = (py - this.oy) / this.scale / DISTANCE;
     const b = (v * (DISTANCE - H * this.sp) + H * this.cp) / (this.sp + v * this.cp);
@@ -48,7 +48,7 @@ export function draw(g, camera, room, person, colour, ratio) {
     const p = camera.project(X, Y, H), w = size * p[2];
     g.fillRect(p[0] - w / 2, p[1] - w / 2, w, w);
   };
-  // Settle nearly solid cells flat and nearly empty ones away, so letters get clean roofs.
+  // settle nearly solid cells flat and nearly empty ones away, so letters get clean roofs.
   for (let k = 0; k < CELLS; k++) {
     const h = Math.min(1, Math.max(0, (room.x[k] - 0.1) / 0.55));
     tall[k] = h * h * (3 - 2 * h);

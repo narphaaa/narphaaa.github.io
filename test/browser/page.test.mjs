@@ -20,7 +20,7 @@ test('kitty is folded away and opens', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('section', { has: page.getByRole('heading', { name: 'kitty' }) }).getByRole('link');
   await expect(links).toHaveCount(4);
-  await page.getByText('38 more in kitty').click();
+  await page.getByText('38 more').click();
   await expect(links).toHaveCount(42);
 });
 
@@ -28,8 +28,8 @@ test('a wrong address gives a 404', async ({ page }) => {
   const r = await page.goto('/nope');
   expect(r.status()).toBe(404);
   await settled(page);
-  await page.getByRole('link', { name: 'homepage' }).click();
-  await expect(page).toHaveTitle('Nathan');
+  await page.getByRole('link', { name: 'go home' }).click();
+  await expect(page).toHaveTitle('nathan');
 });
 
 test('without JavaScript the page still reads properly', async ({ browser }) => {
@@ -37,7 +37,7 @@ test('without JavaScript the page still reads properly', async ({ browser }) => 
   await page.goto('/');
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('#room')).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Locus' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'locus' })).toBeVisible();
   await page.context().close();
 });
 

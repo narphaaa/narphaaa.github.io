@@ -5,8 +5,8 @@
     "kovidgoyal/kitty": [11209, 11145, 11164, 11154]
   },
   "skip": {
-    "cindermod/cinder": "listed under Made",
-    "PreMiD/Activities#11628": "listed under Made",
+    "cindermod/cinder": "already under made",
+    "PreMiD/Activities#11628": "already under made",
     "x-lethal/x-lethal": "README edits",
     "1RB/cheki": "docs edit",
     "1RB/mongo-mcp": "added a licence",

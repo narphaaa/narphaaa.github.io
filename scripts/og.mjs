@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test';
 
 const at = p => new URL(`../src/static/${p}`, import.meta.url);
 
-// The icon is an n in the same dots.
+// the icon is an n in the same dots.
 const n = ['1011100', '1100110', '1000010', '1000010', '1000010', '1000010'].map(r => r.slice(0, 6));
 await writeFile(at('icon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#fff"/><path fill="#1b36c4" d="${
   n.flatMap((r, y) => [...r].flatMap((c, x) => (c === '1' ? [`M${1.4 + x * 5} ${1.4 + y * 5}h4.2v4.2h-4.2z`] : []))).join('')}"/></svg>\n`);

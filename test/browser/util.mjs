@@ -1,6 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 
-// Every test fails if the page logs an error, throws, or loads something from another site.
+// every test fails if the page logs an error, throws, or loads something from another site.
 export const test = base.extend({
   page: async ({ page }, use) => {
     const problems = [];
@@ -15,13 +15,13 @@ export { expect };
 
 export const settled = page => page.waitForFunction(() => window.room?.asleep && room.solved.some(v => v > 0.5));
 
-// Where a spot in the room is on the screen right now.
+// where a spot in the room is on the screen right now.
 export const spot = (page, x, y) => page.evaluate(([x, y]) => {
   const box = document.getElementById('room').getBoundingClientRect(), p = room.screen(x, y);
   return [box.left + p[0], box.top + p[1]];
 }, [x, y]);
 
-// How much of the truth and the reconstruction overlap, from 0 to 1.
+// how much of the truth and the reconstruction overlap, from 0 to 1.
 export const overlap = page => page.evaluate(() => {
   const a = room.actual, b = room.solved;
   let both = 0, either = 0;

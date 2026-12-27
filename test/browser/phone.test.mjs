@@ -3,7 +3,7 @@ import { test, expect, settled, spot, solid } from './util.mjs';
 test('a finger can draw straight up and down without scrolling the page', async ({ page }) => {
   await page.goto('/');
   await settled(page);
-  await page.getByRole('button', { name: 'Clear the room' }).tap();
+  await page.getByRole('button', { name: 'clear the room' }).tap();
   const a = await spot(page, 64, 4), b = await spot(page, 64, 32), cdp = await page.context().newCDPSession(page);
   const touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
   await touch('touchStart', a);
