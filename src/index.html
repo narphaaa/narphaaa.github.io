@@ -19,12 +19,13 @@
 <header>
 <h1 class="unseen">nathan</h1>
 <canvas id="room" data-word="nathan" tabindex="0" role="application" aria-label="a room you can walk around and draw in. arrow keys move you, space puts something down." aria-describedby="about"></canvas>
-<p class="about" id="about"><span id="what">that's my name.</span> the radios around the edge can't see anything, they just work out what's there from which signals get blocked. walk through it, hold down and draw something, or take some radios away and watch it break. <a href="{{repo}}/blob/main/docs/how-the-room-works.md">how it works</a></p>
+<p class="about" id="about"><span id="what">that's my name.</span> the radios around the edge can't see anything, they just work out what's there from which signals get blocked. walk through it, hold down and draw on it, type your own, or take some radios away and watch it break. <a href="{{repo}}/blob/main/docs/how-the-room-works.md">how it works</a></p>
 <div class="controls">
 <label><output id="count" for="radios">72 radios</output><input id="radios" type="range" min="12" max="72" step="4" value="72" autocomplete="off" aria-label="number of radios"></label>
+<input id="say" type="text" maxlength="12" placeholder="type your name" aria-label="something for the radios to spell" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
 <button id="clear" type="button">clear the room</button>
 <button id="copy" type="button" aria-live="polite" hidden>copy link</button>
-<a id="sign" data-issues="{{repo}}/issues" target="_blank" rel="noopener" hidden>leave it in the guestbook</a>
+<a id="sign" data-issues="{{repo}}/issues" target="_blank" rel="noopener" hidden>add to guestbook</a>
 </div>
 </header>
 <main>

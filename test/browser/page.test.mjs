@@ -48,3 +48,14 @@ test('previews, icon and font are all there', async ({ page, request }) => {
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.fonts.check('16px "Atkinson Hyperlegible Next"') && [...document.fonts].some(f => f.status === 'loaded'))).toBe(true);
 });
+
+test('the page sits in the middle of a big screen and the buttons stay on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.goto('/');
+  const box = await page.locator('#room').boundingBox();
+  expect(Math.abs(box.x - (1920 - box.x - box.width))).toBeLessThan(20);
+  const height = () => page.locator('.controls').evaluate(e => e.offsetHeight), before = await height();
+  await page.getByRole('textbox').fill('sam');
+  await expect(page.locator('#sign')).toBeVisible();
+  expect(await height()).toBe(before);
+});

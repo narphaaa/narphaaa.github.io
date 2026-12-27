@@ -11,12 +11,17 @@ no framework, no tracking. about 11 KB compressed plus one font.
 ## changing stuff
 
 - projects: [`content/made.json`](content/made.json)
+  (`shape` is what the room turns into when you point at it, they're drawn in [`shapes.js`](src/js/shapes.js))
 - electronics log: [`content/log.json`](content/log.json)
 - which fixes show first or get left out: [`content/fixes.json`](content/fixes.json)
 - intro: [`src/index.html`](src/index.html)
 - colours and spacing: [`src/style.css`](src/style.css)
 
 editing on github is fine, it's live a couple of minutes after you commit. if a test fails the old version stays up.
+
+### links
+
+`https://narphaaa.github.io/#say=sam` opens with sam in the room instead of nathan. 12 characters max.
 
 ### log
 
@@ -41,7 +46,7 @@ merged PRs to other people's public repos show up by themselves the next morning
 
 ### guestbook
 
-- someone draws something and presses "leave it in the guestbook", which opens an issue here with the drawing in it
+- someone draws something and presses "add to guestbook", which opens an issue here with the drawing in it
 - add the `guestbook` label and it goes on the site. the issue gets a thanks and closes itself
 - remove the label to take it down
 
@@ -63,7 +68,7 @@ for the browser tests run `npx playwright install chromium` once, or set `CHROME
 
 ```
 content/    what the page says
-src/js/     solver.js (maths), view.js (dots), codec.js (drawings as text), main.js (the page)
+src/js/     solver.js (maths), view.js (dots), codec.js (drawings as text), shapes.js (project shapes), main.js (the page)
 scripts/    building it
 test/       unit and browser tests
 ```

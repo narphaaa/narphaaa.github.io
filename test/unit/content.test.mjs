@@ -4,6 +4,7 @@ import { readFile, access } from 'node:fs/promises';
 import { renderMade, renderLog, renderFixed, renderGuests, groupFixes, tidyTitle, fill } from '../../scripts/render.mjs';
 import { readGuests, readPulls, fetchAll } from '../../scripts/github.mjs';
 import { encode } from '../../src/js/codec.js';
+import { shapes } from '../../src/js/shapes.js';
 import { house, wave } from '../helpers.mjs';
 
 const root = new URL('../../', import.meta.url), json = async p => JSON.parse(await readFile(new URL(p, root)));
@@ -11,7 +12,9 @@ const pull = (repo, number, title = `Fix ${number}`, mergedAt = `2026-12-${10 + 
 
 test('the real content files are valid', async () => {
   const log = await json('content/log.json'), fixes = await json('content/fixes.json');
-  renderMade(await json('content/made.json'));
+  const made = await json('content/made.json');
+  renderMade(made);
+  for (const { name, shape } of made) assert.ok(!shape || shape in shapes, `${name} wants a shape called ${shape}, which isn't in shapes.js`);
   renderLog(log);
   for (const { photo } of log) if (photo) await access(new URL(`src/static/photos/${photo}`, root));
   assert.ok(fixes.author && fixes.show > 0);

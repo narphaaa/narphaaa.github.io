@@ -37,7 +37,7 @@ the 3D one uses Tikhonov regularisation, which solves it in one go. fine for one
 
 how solid a cell is = how tall it gets. the specks between the letters are real mistakes in the reconstruction. heights get pushed towards flat or full so the tops look clean, but nothing's added that the solver didn't find.
 
-when you walk through it, what's actually in the room bends around you, the links get measured again and the solver has to catch up. changing the number of radios starts it from nothing, bc keeping the old picture would be cheating.
+when you walk through it, what's actually in the room bends around you, the links get measured again and the solver has to catch up. same when you type a name or point at a project: the new thing gets put in the room and the solver works it out from the old picture, so you see it fall apart and rebuild. changing the number of radios starts it from nothing, bc keeping the old picture would be cheating.
 
 ## what's not real
 

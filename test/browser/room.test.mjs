@@ -86,7 +86,7 @@ test('a broken link just shows the name', async ({ page }) => {
 
 test('the guestbook link carries the drawing to GitHub', async ({ page }) => {
   await drag(page, [30, 4], [90, 4]);
-  const href = await page.getByRole('link', { name: 'leave it in the guestbook' }).getAttribute('href');
+  const href = await page.getByRole('link', { name: 'add to guestbook' }).getAttribute('href');
   expect(href).toMatch(/^https:\/\/github\.com\/narphaaa\/narphaaa\.github\.io\/issues\/new\?/);
   expect(new URL(href).searchParams.get('body')).toMatch(/^drawing: [rb][\w-]+$/m);
 });
@@ -123,8 +123,84 @@ test('with reduced motion nothing moves on its own', async ({ browser }) => {
   await settled(page);
   const camera = await page.evaluate(() => room.camera);
   expect(camera.pitch).toBeCloseTo(0.92, 5);
+  const before = await page.evaluate(() => room.actual.join());
+  await page.locator('[data-shape]').first().hover();
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => room.actual.join())).toBe(before);
   await page.mouse.wheel(0, 300);
   await page.waitForTimeout(150);
   expect(await page.evaluate(() => room.camera)).toEqual(camera);
   await page.context().close();
+});
+
+test('typing a name spells it, and emptying the box brings mine back', async ({ page }) => {
+  const mine = await page.evaluate(() => [...room.actual]), box = page.getByRole('textbox');
+  await box.fill('sam');
+  await expect(page.locator('#what')).toHaveText("that's yours.");
+  await settled(page);
+  expect(await page.evaluate(() => [...room.actual])).not.toEqual(mine);
+  expect(await overlap(page)).toBeGreaterThan(0.85);
+  await expect(page.locator('#copy')).toBeVisible();
+  await box.fill('');
+  await expect(page.locator('#what')).toHaveText("that's my name.");
+  await expect(page.locator('#copy')).toBeHidden();
+  expect(await page.evaluate(() => [...room.actual])).toEqual(mine);
+});
+
+test('a link with a name in it opens with that name', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('textbox').fill('zoë & co');
+  const typed = await page.evaluate(() => [...room.actual]);
+  await page.getByRole('button', { name: 'copy link' }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toMatch(/#say=zo%C3%AB%20%26%20co$/);
+  const other = await context.newPage();
+  await other.goto(link);
+  await settled(other);
+  await expect(other.locator('#what')).toHaveText('someone sent you this.');
+  await expect(other.getByRole('textbox')).toHaveValue('zoë & co');
+  expect(await other.evaluate(() => [...room.actual])).toEqual(typed);
+});
+
+test('odd names in links are cut short or ignored', async ({ page }) => {
+  for (const [hash, value] of [['#say=' + 'w'.repeat(500), 'w'.repeat(12)], ['#say=%E0%A4%A', ''], ['#say=%20%0A', ''], ['#say=<b>hi</b>', '<b>hi</b>']]) {
+    await page.goto('about:blank');
+    await page.goto('/' + hash);
+    await settled(page);
+    await expect(page.getByRole('textbox')).toHaveValue(value);
+  }
+});
+
+test('clearing the room empties the box too', async ({ page }) => {
+  await page.getByRole('textbox').fill('sam');
+  await page.getByRole('button', { name: 'clear the room' }).click();
+  await expect(page.getByRole('textbox')).toHaveValue('');
+  expect(await page.evaluate(() => Math.max(...room.actual))).toBe(0);
+  await page.getByRole('button', { name: 'put my name back' }).click();
+  await settled(page);
+  expect(await overlap(page)).toBeGreaterThan(0.85);
+});
+
+test('pointing at each project turns the room into it, then back', async ({ page }) => {
+  const mine = await page.evaluate(() => [...room.actual]), seen = new Set();
+  const links = await page.locator('[data-shape]').all();
+  expect(links.length).toBeGreaterThan(3);
+  for (const link of links) {
+    const before = await page.evaluate(() => room.actual.join());
+    await link.hover();
+    await page.waitForFunction(b => room.actual.join() !== b, before);
+    await settled(page);
+    expect(await overlap(page), await link.textContent()).toBeGreaterThan(0.75);
+    seen.add(await page.evaluate(() => room.actual.join()));
+  }
+  expect(seen.size).toBe(links.length);
+  await page.mouse.move(5, 5);
+  await page.waitForFunction(m => room.actual.join() === m, mine.join());
+});
+
+test('tabbing to a project works like pointing at it', async ({ page }) => {
+  const mine = await page.evaluate(() => room.actual.join());
+  await page.getByRole('link', { name: 'twitter' }).focus();
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(m => room.actual.join() !== m, mine);
 });

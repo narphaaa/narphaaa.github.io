@@ -16,7 +16,7 @@ const groupBy = (items, key) => items.reduce((m, i) => m.set(key(i), [...(m.get(
 export function renderMade(made) {
   const groups = groupBy(made, m => m.kind);
   return '<h2>made</h2>\n' + [...groups].map(([kind, items]) =>
-    section(kind, list(items.map(m => `<a href="${safeUrl(m.url)}">${escape(m.name)}</a>, ${escape(m.about)}`), ' class="text"'))).join('\n');
+    section(kind, list(items.map(m => `<a href="${safeUrl(m.url)}"${m.shape ? ` data-shape="${escape(m.shape)}"` : ''}>${escape(m.name)}</a>, ${escape(m.about)}`), ' class="text"'))).join('\n');
 }
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];

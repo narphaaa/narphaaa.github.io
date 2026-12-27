@@ -1,13 +1,16 @@
 import { Room, GX, GY, CELLS, disc, stroke, stepAside } from './solver.js';
 import { Camera, draw, AIM } from './view.js';
 import { encode, decode } from './codec.js';
+import { shapes } from './shapes.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('room'), g = canvas.getContext('2d');
-const slider = $('radios'), count = $('count'), what = $('what'), clear = $('clear'), copy = $('copy'), sign = $('sign');
+const slider = $('radios'), count = $('count'), what = $('what'), clear = $('clear'), copy = $('copy'), sign = $('sign'), say = $('say');
 const FACE = '"Atkinson Hyperlegible Next"', WORD = canvas.dataset.word;
 const SAYS = {
   word: what?.textContent,
+  typed: "that's yours.",
+  said: 'someone sent you this.',
   sent: 'someone drew this.',
   empty: "the room's empty.",
 };
@@ -15,7 +18,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const colour = getComputedStyle(document.documentElement).getPropertyValue('--link').trim();
 
 const room = new Room(slider ? +slider.value : 72), camera = new Camera();
-const word = new Float32Array(CELLS), drawn = new Float32Array(CELLS), stuff = new Float32Array(CELLS), actual = new Float32Array(CELLS);
+let word = new Float32Array(CELLS), preview = null;
+const drawn = new Float32Array(CELLS), stuff = new Float32Array(CELLS), actual = new Float32Array(CELLS);
 let showWord = true, person = null, pen = null;
 
 /* ---- the loop: runs while something is changing, then stops ---- */
@@ -54,7 +58,7 @@ function aim(age) {
 }
 
 function changed() {
-  for (let k = 0; k < CELLS; k++) stuff[k] = Math.max(showWord ? word[k] : 0, drawn[k]);
+  stuff.set(preview ?? contents());
   if (person && !pen) { stepAside(stuff, actual, person[0], person[1]); disc(actual, person[0], person[1], 2.2); }
   else actual.set(stuff);
   room.measure(actual);
@@ -65,12 +69,34 @@ function changed() {
 /* ---- what's in the room ---- */
 
 const isDrawn = () => drawn.some(v => v >= 0.5);
+const isTyped = () => showWord && !!say?.value.trim();
+const contents = () => drawn.map((v, k) => Math.max(showWord ? word[k] : 0, v));
+
+function paint(how) {
+  const t = new OffscreenCanvas(GX, GY).getContext('2d', { willReadFrequently: true });
+  how(t);
+  const { data } = t.getImageData(0, 0, GX, GY);
+  return Float32Array.from({ length: CELLS }, (_, k) => data[k * 4 + 3] / 255);
+}
+
+// as big as fits, with whatever ink it has in the middle.
+const spell = text => paint(t => {
+  const font = size => { t.font = `800 ${size}px ${FACE}, sans-serif`; return t.measureText(text); };
+  t.textAlign = 'center';
+  let size = 36, m = font(size);
+  size *= Math.min(1, (GX - 12) / m.width, (GY - 4) / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent));
+  m = font(size);
+  t.fillText(text, GX / 2, GY / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+});
+
+const LONGEST = 12;
+const tidy = text => [...text.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, LONGEST).join('');
 
 function describe(says) {
   if (says && what) what.textContent = says;
   if (!clear) return;
-  const any = isDrawn();
-  clear.textContent = showWord || any ? 'clear the room' : 'put my name back';
+  const any = isDrawn() || isTyped();
+  clear.textContent = showWord || isDrawn() ? 'clear the room' : 'put my name back';
   copy.hidden = sign.hidden = !any;
   copy.textContent = 'copy link';
   if (any) sign.href = signLink();
@@ -81,19 +107,33 @@ function forget() { if (location.hash) history.replaceState(null, '', location.p
 function load(code, says) {
   const drawing = decode(code);
   if (!drawing) return false;
-  drawn.set(drawing); showWord = false; person = pen = null;
+  drawn.set(drawing); showWord = false; say.value = ''; person = pen = null;
   describe(says); changed();
   return true;
 }
 
 function signLink() {
-  const body = `leave this as it is and press create. it goes on the site once i've had a look.\n\ndrawing: ${encode(stuffNow())}\n`;
+  const body = `leave this as it is and press create. it goes on the site once i've had a look.\n\ndrawing: ${encode(contents())}\n`;
   return `${sign.dataset.issues}/new?${new URLSearchParams({ title: 'guestbook drawing', body })}`;
 }
 
-function stuffNow() { return stuff.map((_, k) => Math.max(showWord ? word[k] : 0, drawn[k])); }
+function show(text, says) {
+  word = spell(text || WORD); showWord = true;
+  describe(says); changed();
+}
 
-const fromHash = () => { const m = /^#d=(.+)$/.exec(location.hash); return m ? load(m[1], SAYS.sent) : false; };
+// #d= is a drawing and #say= is a word.
+function fromHash() {
+  const [, kind, value] = /^#(d|say)=(.+)$/.exec(location.hash) ?? [];
+  if (!kind || !say) return false;
+  if (kind === 'd') return load(value, SAYS.sent);
+  let text;
+  try { text = tidy(decodeURIComponent(value)); } catch { return false; }
+  if (!text) return false;
+  drawn.fill(0); say.value = text;
+  show(text, SAYS.said);
+  return true;
+}
 
 /* ---- pointer and keys ---- */
 
@@ -146,15 +186,35 @@ slider?.addEventListener('input', () => { count.textContent = `${slider.value} r
 
 clear?.addEventListener('click', () => {
   const empty = !showWord && !isDrawn();
-  drawn.fill(0); showWord = empty; forget();
+  drawn.fill(0); showWord = empty; say.value = ''; word = spell(WORD); forget();
   describe(empty ? SAYS.word : SAYS.empty); changed();
 });
 
 copy?.addEventListener('click', async () => {
-  history.replaceState(null, '', `#d=${encode(stuffNow())}`);
+  history.replaceState(null, '', isDrawn() ? `#d=${encode(contents())}` : `#say=${encodeURIComponent(tidy(say.value))}`);
   try { await navigator.clipboard.writeText(location.href); copy.textContent = 'copied'; }
   catch { copy.textContent = "it's in your address bar"; }
 });
+
+say?.addEventListener('input', () => { forget(); const text = tidy(say.value); show(text, text ? SAYS.typed : SAYS.word); });
+say?.addEventListener('keydown', e => { if (e.key === 'Enter') say.blur(); });
+
+// point at a project and the room turns into it. there's a short wait each way so passing over is free.
+let soon = 0;
+function look(shape) {
+  clearTimeout(soon);
+  soon = setTimeout(() => {
+    if (shape && (calm.matches || canvas.getBoundingClientRect().bottom < 80)) return;
+    preview = shape ? paint(shapes[shape]) : null;
+    changed();
+  }, shape ? 90 : 220);
+}
+for (const a of document.querySelectorAll('[data-shape]')) {
+  a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') look(a.dataset.shape); });
+  a.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') look(null); });
+  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) look(a.dataset.shape); });
+  a.addEventListener('blur', () => { if (preview) look(null); });
+}
 
 for (const b of document.querySelectorAll('[data-drawing]')) b.addEventListener('click', () => {
   forget();
@@ -174,19 +234,9 @@ new ResizeObserver(() => {
   stale = true; wake();
 }).observe(canvas);
 
-// write the word into the grid with the page's own font, but don't wait forever for it.
+// the words need the page's own font, but don't wait forever for it.
 await Promise.race([document.fonts.load(`800 30px ${FACE}`), new Promise(done => setTimeout(done, 1500))]).catch(() => {});
-{
-  const c = new OffscreenCanvas(GX, GY), t = c.getContext('2d', { willReadFrequently: true });
-  const font = size => `800 ${size}px ${FACE}, sans-serif`;
-  t.font = font(36);
-  t.font = font(Math.min(36, 36 * (GX - 12) / t.measureText(WORD).width));
-  t.textAlign = 'center';
-  const m = t.measureText(WORD);
-  t.fillText(WORD, GX / 2, GY / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
-  const { data } = t.getImageData(0, 0, GX, GY);
-  for (let k = 0; k < CELLS; k++) word[k] = data[k * 4 + 3] / 255;
-}
+word = spell(WORD);
 if (!fromHash()) changed();
 
 // for poking at from the console, and for the browser tests.
