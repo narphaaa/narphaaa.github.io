@@ -60,7 +60,7 @@ export function renderFixed(pulls, config = {}) {
   const groups = groupFixes(pulls, config), total = groups.reduce((n, g) => n + g.items.length, 0);
   if (!total) return '';
   const link = p => `<a href="${safeUrl(p.url)}">${escape(tidyTitle(p.title))}</a>`;
-  return `<h2>fixed</h2>\n<p class="lead">i also fix bugs in other people's projects, ${total} so far.</p>\n` + groups.map(({ repo, items }) => {
+  return `<h2>fixed</h2>\n<p class="lead">i also fix bugs in other people's projects, ${total} so far.${config.why ? ` ${escape(config.why)}` : ''}</p>\n` + groups.map(({ repo, items }) => {
     const about = config.about?.[repo], many = `${items.length} fix${items.length > 1 ? 'es' : ''}`;
     return section(repo.split('/')[1], `<details><summary>${about ? `${escape(about)}, ` : ''}<span>${many}</span></summary>${list(items.map(link))}</details>`);
   }).join('\n');

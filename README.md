@@ -40,6 +40,7 @@ hidden until there's something in it:
 
 merged PRs to other people's public repos show up by themselves the next morning. in `content/fixes.json`:
 
+- `why`: goes after the count at the top, optional
 - `about`: what the project is, in a few words
 - `first`: PR numbers to put at the top when it's opened
 - `skip`: a repo (`"owner/repo"`) or one PR (`"owner/repo#123"`) to leave out, and why

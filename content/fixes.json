@@ -1,5 +1,6 @@
 {
   "author": "narphaaa",
+  "why": "mostly kitty, bc i already had it so bugs were easy to test, and the owner kept merging them. i'd rather go deep on a couple of projects than do one fix everywhere.",
   "about": {
     "kovidgoyal/kitty": "a terminal",
     "jqlang/jq": "reads and edits JSON in the terminal",

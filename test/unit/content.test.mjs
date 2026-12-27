@@ -44,6 +44,7 @@ test('each project is one line with its fixes folded inside', () => {
   assert.match(html, /<h3>big<\/h3><details><summary>a &lt;thing&gt;, <span>2 fixes<\/span>/);
   assert.match(html, /<h3>new<\/h3><details><summary><span>1 fix<\/span>/, 'works without a description');
   assert.equal(html.match(/<a /g).length, 3);
+  assert.match(renderFixed([pull('a/new', 1)], { why: 'bc <i> felt like it' }), /1 so far\. bc &lt;i&gt; felt like it<\/p>/);
   assert.equal(renderFixed([]), '');
 });
 
