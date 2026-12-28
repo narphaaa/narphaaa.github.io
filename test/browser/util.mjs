@@ -1,8 +1,18 @@
 import { test as base, expect } from '@playwright/test';
 
 // every test fails if the page logs an error, throws, or loads something from another site.
+// the visit counter is a pretend one, so tests never add to the real number.
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  counter: async ({}, use) => {
+    const open = new Set();
+    await use({ open, total: 1024, opened: 0, say(text) { for (const ws of open) ws.send(String(text)); } });
+  },
+  page: async ({ page, counter }, use) => {
+    await page.routeWebSocket(/\/\/visits\./, ws => {
+      counter.open.add(ws); counter.opened++;
+      ws.onClose(() => counter.open.delete(ws));
+      if (counter.total !== null) ws.send(String(counter.total));
+    });
     const problems = [];
     page.on('pageerror', e => problems.push(`threw: ${e.message}`));
     page.on('console', m => { if (m.type() === 'error' && !/status of 404/.test(m.text())) problems.push(`console: ${m.text()}`); });

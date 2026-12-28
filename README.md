@@ -6,7 +6,7 @@ my website: https://narphaaa.github.io
 
 the name at the top isn't drawn by the page, it's worked out from which of 1,744 simulated radio links get blocked. [how it works](docs/how-the-room-works.md).
 
-no framework, no tracking. about 11 KB compressed plus one font.
+no framework, no cookies. about 11 KB compressed plus one font.
 
 ## changing stuff
 
@@ -56,6 +56,14 @@ merged PRs to other people's public repos show up by themselves the next morning
 
 nothing shows without the label and only i can add it. if someone edits the issue after that, the drawing comes off at the next update until it's labelled again. shows the newest 60.
 
+### visits
+
+the number in the footer is a tiny cloudflare worker in [`counter/`](counter). the page stays connected to it, so it goes up while you're looking at it.
+
+- one person counts once a day, refreshing doesn't do anything. bots don't count, and one address can't add more than 20 a day
+- no cookies, and it never stores your address. it keeps a scrambled version so it knows it's seen you, and deletes that when the next day starts
+- if it's down the number just doesn't show
+
 ## running it
 
 needs node 22+ and `gh auth login` (or a `GITHUB_TOKEN`).
@@ -74,6 +82,7 @@ for the browser tests run `npx playwright install chromium` once, or set `CHROME
 content/    what the page says
 src/js/     solver.js (maths), view.js (dots), codec.js (drawings as text), shapes.js (project shapes), slides.js (photo arrows), main.js (the page)
 scripts/    building it
+counter/    the visit counter, separate from the site
 test/       unit and browser tests
 ```
 
@@ -83,7 +92,19 @@ test/       unit and browser tests
 
 github pauses the morning rebuild after 60 days with no activity in the repo and sends an email. "enable workflow" in the actions tab turns it back on, the site stays up either way.
 
-own domain: set it in settings > pages, add the dns records it gives you, then add `SITE_URL: https://your.domain` next to `GITHUB_TOKEN` in `site.yml` so link previews use it.
+the counter doesn't deploy by itself, it hardly ever changes:
+
+```bash
+cd counter
+npm install
+npm test
+npx wrangler login    # once
+npm run deploy
+```
+
+it prints an address, which goes in `VISITS` in [`build.mjs`](scripts/build.mjs) with `wss://` at the front. deploying again keeps the count, deleting the worker loses it.
+
+own domain: set it in settings > pages, add the dns records it gives you, then add `SITE_URL: https://your.domain` next to `GITHUB_TOKEN` in `site.yml` so link previews use it. add it to `SITES` in [`counter/wrangler.jsonc`](counter/wrangler.jsonc) too and deploy the counter, or the visits stop.
 
 ## licence
 

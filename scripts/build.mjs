@@ -13,6 +13,7 @@ import { fill, escape, day, renderWriting, renderClimbed, renderMade, renderLog,
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const REPO = 'narphaaa/narphaaa.github.io';
 const URL_ = process.env.SITE_URL ?? 'https://narphaaa.github.io';
+const VISITS = process.env.VISITS_URL ?? 'wss://visits.narphaaa.workers.dev';   // see counter/
 const read = (...p) => readFile(join(ROOT, ...p), 'utf8'), json = async (...p) => JSON.parse(await read(...p));
 
 function token() {
@@ -33,10 +34,10 @@ export async function build({ data, out = join(ROOT, 'dist') } = {}) {
   const js = bundle.outputFiles[0].text.trim().replaceAll('</script', '<\\/script'), css = styles.outputFiles[0].text.trim();
   const noscript = '#room,.about,.controls{display:none}h1.unseen{position:static;width:auto;height:auto;clip-path:none;font-size:1.5rem}';
   const hash = text => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
-  const csp = `default-src 'none'; script-src ${hash(js)}; style-src ${hash(css)} ${hash(noscript)}; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'`;
+  const csp = `default-src 'none'; script-src ${hash(js)}; style-src ${hash(css)} ${hash(noscript)}; font-src 'self'; img-src 'self'; connect-src ${VISITS}; base-uri 'none'; form-action 'none'`;
 
   const [head, share, socials, writing] = [await read('src/head.html'), await read('src/share.html'), (await read('src/socials.html')).trim(), await json('content/writing.json')];
-  const page = async (file, values) => fill(await read('src', file), { ...values, js, socials, head: fill(head, { csp, css, noscript, title: values.title }).trim() });
+  const page = async (file, values) => fill(await read('src', file), { ...values, js, socials, visits: `<p class="visits" id="visits" data-from="${VISITS}" hidden></p>`, head: fill(head, { csp, css, noscript, title: values.title }).trim() });
   const description = 'i build stuff, lowkey because something annoyed me or i just got curious how shi works. mostly software so far, getting into electronics rn.';
   const shared = values => fill(share, { site: URL_, ...values }).trim();
   const [index, missing, ...posts] = await Promise.all([

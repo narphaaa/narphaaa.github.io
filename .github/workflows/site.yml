@@ -53,11 +53,33 @@ jobs:
           path: test-results
           retention-days: 7
 
+  counter:
+    if: contains(fromJSON('["push", "pull_request", "workflow_dispatch"]'), github.event_name)
+    name: test (counter)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: counter
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: counter/package-lock.json
+      - run: npm ci
+      - run: npm test
+
   publish:
-    needs: test
+    needs: [test, counter]
     # runs when the tests passed, or were skipped because no code changed.
     if: >-
-      !cancelled() && needs.test.result != 'failure' && github.event_name != 'pull_request' &&
+      !cancelled() && needs.test.result != 'failure' && needs.counter.result != 'failure' && github.event_name != 'pull_request' &&
       (github.event_name != 'workflow_dispatch' && github.event_name != 'push' || github.ref == 'refs/heads/main') &&
       (github.event_name != 'issues' || github.event.label.name == 'guestbook' || contains(github.event.issue.labels.*.name, 'guestbook'))
     runs-on: ubuntu-latest
