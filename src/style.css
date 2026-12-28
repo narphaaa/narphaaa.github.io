@@ -57,13 +57,16 @@ summary{cursor:pointer;width:fit-content}
 summary span{color:var(--soft)}
 details[open] summary{margin-bottom:.4rem}
 details ul{margin-bottom:.8rem}
+.climbed{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.climbed figure,.climbed li{margin:0}
+.climbed img{width:100%;margin:0 0 .6rem;background:#eceef1}
 .guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(11rem,42%),1fr));gap:1.25rem 1.5rem;margin-top:1rem}
 .guests li{margin:0}
 .guests button{display:block;width:100%}
 .guests svg{display:block;width:100%;height:auto;fill:var(--link);background:radial-gradient(circle,#d9dcef 1px,transparent 1.2px) 0 0/10px 10px}
 .guests button:hover svg{background-color:#f2f4ff}
 ::selection{background:#d5dcff}
-@media(max-width:34rem){section{grid-template-columns:1fr;gap:.2rem}#room{width:calc(100% + 2*var(--gutter) - 1rem);margin-inline:calc(.5rem - var(--gutter));aspect-ratio:2.5}
+@media(max-width:34rem){.climbed{gap:1rem}section{grid-template-columns:1fr;gap:.2rem}#room{width:calc(100% + 2*var(--gutter) - 1rem);margin-inline:calc(.5rem - var(--gutter));aspect-ratio:2.5}
 .controls button,.controls a,summary{padding-block:.35rem}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media print{#room,.small,.about,.controls{display:none}.unseen{position:static;width:auto;height:auto;clip-path:none}}

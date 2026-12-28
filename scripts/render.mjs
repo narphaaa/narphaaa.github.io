@@ -36,15 +36,24 @@ export function renderWriting(writing) {
   }).join('\n');
 }
 
+function photo({ photo: file, alt, size }) {
+  if (!/^[\w-]+\.(jpe?g|png|webp|avif)$/i.test(file)) throw new Error(`photos are file names in src/static/photos, not ${file}`);
+  if (!alt) throw new Error(`${file} needs "alt": a few words saying what it shows`);
+  return `<img src="/photos/${file}" alt="${escape(alt)}"${size ? ` width="${+size[0]}" height="${+size[1]}"` : ''} loading="lazy">`;
+}
+
+export function renderClimbed(climbed) {
+  if (!climbed.length) return '';
+  return '<h2>climbed</h2>\n' + list(climbed.map(c => `<figure>${photo(c)}<figcaption>${escape(c.name)}<span class="why">${escape(c.about)}</span></figcaption></figure>`), ' class="climbed"');
+}
+
 export function renderLog(log) {
   if (!log.length) return '';
   const entry = e => {
     if (!e.text) throw new Error(`the log entry for ${e.date} has no text`);
     const text = e.url ? `<a href="${safeUrl(e.url)}">${escape(e.text)}</a>` : escape(e.text);
     if (!e.photo) return text;
-    if (!/^[\w-]+\.(jpe?g|png|webp|avif)$/i.test(e.photo)) throw new Error(`photos are file names in src/static/photos, not ${e.photo}`);
-    if (!e.alt) throw new Error(`${e.photo} needs "alt": a few words saying what it shows`);
-    return `${text}<img src="/photos/${e.photo}" alt="${escape(e.alt)}" loading="lazy">`;
+    return text + photo(e);
   };
   const groups = groupBy(newestFirst(log), e => e.date);
   return '<h2>log</h2>\n' + [...groups].map(([date, items]) => section(day(date), list(items.map(entry)))).join('\n');

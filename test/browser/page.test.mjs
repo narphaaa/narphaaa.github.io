@@ -51,6 +51,21 @@ test('github and twitter are easy to find on every page', async ({ page }) => {
   }
 });
 
+test('the mountain photos load, side by side and the right shape', async ({ page }) => {
+  await page.goto('/');
+  const photos = page.locator('.climbed img');
+  await expect(photos).toHaveCount(2);
+  for (const img of await photos.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+    const [real, claimed, shown] = await img.evaluate(i => [i.naturalWidth / i.naturalHeight, i.getAttribute('width') / i.getAttribute('height'), i.clientWidth / i.clientHeight]);
+    expect(claimed).toBeCloseTo(real, 2);
+    expect(shown).toBeCloseTo(real, 1);
+  }
+  const [a, b] = await Promise.all([photos.first().boundingBox(), photos.last().boundingBox()]);
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+});
+
 test('a wrong address gives a 404', async ({ page }) => {
   const r = await page.goto('/nope');
   expect(r.status()).toBe(404);

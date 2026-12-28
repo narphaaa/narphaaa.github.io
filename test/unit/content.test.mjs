@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
-import { renderMade, renderWriting, renderLog, renderFixed, renderGuests, groupFixes, tidyTitle, fill } from '../../scripts/render.mjs';
+import { readFile, access, readdir } from 'node:fs/promises';
+import { renderMade, renderWriting, renderClimbed, renderLog, renderFixed, renderGuests, groupFixes, tidyTitle, fill } from '../../scripts/render.mjs';
 import { readGuests, readPulls, fetchAll } from '../../scripts/github.mjs';
 import { encode } from '../../src/js/codec.js';
 import { shapes } from '../../src/js/shapes.js';
@@ -16,6 +16,9 @@ test('the real content files are valid', async () => {
   renderMade(made);
   for (const { name, shape } of made) assert.ok(!shape || shape in shapes, `${name} wants a shape called ${shape}, which isn't in shapes.js`);
   renderLog(log);
+  const climbed = await json('content/climbed.json');
+  renderClimbed(climbed);
+  for (const { photo } of climbed) await access(new URL(`src/static/photos/${photo}`, root));
   const writing = await json('content/writing.json');
   renderWriting(writing);
   for (const { slug } of writing) await access(new URL(`content/writing/${slug}.html`, root));
@@ -49,6 +52,18 @@ test('each project is one line with its fixes folded inside', () => {
   assert.equal(html.match(/<a /g).length, 3);
   assert.match(renderFixed([pull('a/new', 1)], { why: 'bc <i> felt like it' }), /1 so far\. bc &lt;i&gt; felt like it<\/p>/);
   assert.equal(renderFixed([]), '');
+});
+
+test('no photo gives away where or when it was taken', async () => {
+  const dir = new URL('src/static/photos/', root);
+  for (const file of await readdir(dir)) assert.ok(!/Exif|EXIF|http:\/\/ns\.adobe\.com\/xap/.test(await readFile(new URL(file, dir), 'latin1')), `${file} still has its hidden data, strip it first`);
+});
+
+test('mountains need a photo and a description of it', () => {
+  assert.equal(renderClimbed([]), '');
+  const ok = { name: 'a <hill>', about: 'up', photo: 'a.webp', size: [3, 4], alt: 'a hill' };
+  assert.match(renderClimbed([ok]), /<img src="\/photos\/a.webp" alt="a hill" width="3" height="4" loading="lazy"><figcaption>a &lt;hill&gt;/);
+  for (const bad of [{ photo: '../a.webp' }, { photo: undefined }, { alt: '' }]) assert.throws(() => renderClimbed([{ ...ok, ...bad }]), JSON.stringify(bad));
 });
 
 test('writing is newest first, links to its page, and is strict about mistakes', () => {

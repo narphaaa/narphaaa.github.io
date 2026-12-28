@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import * as esbuild from 'esbuild';
 import { fetchAll } from './github.mjs';
-import { fill, escape, day, renderWriting, renderMade, renderLog, renderFixed, renderGuests } from './render.mjs';
+import { fill, escape, day, renderWriting, renderClimbed, renderMade, renderLog, renderFixed, renderGuests } from './render.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const REPO = 'narphaaa/narphaaa.github.io';
@@ -43,7 +43,7 @@ export async function build({ data, out = join(ROOT, 'dist') } = {}) {
     page('index.html', {
       title: 'nathan', share: shared({ title: 'nathan', description, url: `${URL_}/`, type: 'website' }), wrote: renderWriting(writing), repo: `https://github.com/${REPO}`,
       made: renderMade(await json('content/made.json')), log: renderLog(await json('content/log.json')),
-      fixed: renderFixed(pulls, fixes), guests: renderGuests(guests),
+      climbed: renderClimbed(await json('content/climbed.json')), fixed: renderFixed(pulls, fixes), guests: renderGuests(guests),
     }),
     page('404.html', { title: 'not found' }),
     ...writing.map(async w => {
