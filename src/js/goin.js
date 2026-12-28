@@ -103,7 +103,8 @@ function tick(time) {
   frame = 0;
   if (!now) return;
   const dt = Math.min(50, before ? time - before : 16);
-  if (before) slow = Math.max(0, slow + (time - before > 30 ? 1 : -1));
+  // the slower it is, the sooner this kicks in.
+  if (before) slow = Math.max(0, slow + (time - before > 30 ? (time - before) / 30 : -1));
   if (slow > 6 && sharp > 0.5) { sharp = Math.max(0.5, sharp * 0.75); slow = 0; size(); }
   before = time;
   let moving = false;
