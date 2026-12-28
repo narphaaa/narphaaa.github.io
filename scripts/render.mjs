@@ -81,15 +81,20 @@ export function groupFixes(pulls, { first = {}, skip = {} } = {}) {
   }).sort((a, b) => b.items.length - a.items.length || a.repo.toLowerCase().localeCompare(b.repo.toLowerCase()));
 }
 
+// a, b and c. after four it's a, b, c and 2 more.
+const names = all => { const some = all.length > 4 ? [...all.slice(0, 3), `${all.length - 3} more`] : all; return `${some.slice(0, -1).join(', ')} and ${some.at(-1)}`; };
+
 // just the project and how many, the actual list is folded. most people only want the overview.
+// projects with a single fix share one line at the end.
 export function renderFixed(pulls, config = {}) {
   const groups = groupFixes(pulls, config), total = groups.reduce((n, g) => n + g.items.length, 0);
   if (!total) return '';
+  const name = g => g.repo.split('/')[1], single = groups.filter(g => g.items.length === 1), shared = single.length > 1 ? single : [];
   const link = p => `<a href="${safeUrl(p.url)}">${escape(tidyTitle(p.title))}</a>`;
-  return `<h2>fixed</h2>\n<p class="lead">i also fix bugs in other people's projects, ${total} so far.${config.why ? ` ${escape(config.why)}` : ''}</p>\n` + groups.map(({ repo, items }) => {
-    const about = config.about?.[repo], many = `${items.length} fix${items.length > 1 ? 'es' : ''}`;
-    return section(repo.split('/')[1], `<details><summary>${about ? `${escape(about)}, ` : ''}<span>${many}</span></summary>${list(items.map(link))}</details>`);
-  }).join('\n');
+  return `<h2>fixed</h2>\n<p class="lead">i also fix bugs in other people's projects, ${total} so far.${config.why ? ` ${escape(config.why)}` : ''}</p>\n` + [...groups.filter(g => !shared.includes(g)).map(g => {
+    const { repo, items } = g, about = config.about?.[repo], many = `${items.length} fix${items.length > 1 ? 'es' : ''}`;
+    return section(name(g), `<details><summary>${about ? `${escape(about)}, ` : ''}<span>${many}</span></summary>${list(items.map(link))}</details>`);
+  }), ...(shared.length ? [section('others', `<details><summary>${escape(names(shared.map(name)))}, <span>1 fix each</span></summary>${list(shared.map(g => `${escape(name(g))}: ${link(g.items[0])}`))}</details>`)] : [])].join('\n');
 }
 
 export function renderGuests(guests) {

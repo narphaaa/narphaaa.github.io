@@ -54,6 +54,19 @@ test('each project is one line with its fixes folded inside', () => {
   assert.equal(renderFixed([]), '');
 });
 
+test('projects with one fix share a line', () => {
+  const singles = n => Array.from({ length: n }, (_, i) => pull(`x/p${i + 1}`, 1, `Mend ${i + 1}`)), said = n => renderFixed([pull('b/big', 1), pull('b/big', 2), ...singles(n)]);
+  assert.match(said(1), /<h3>p1<\/h3>.*<span>1 fix<\/span>/, 'just one stays on its own');
+  assert.doesNotMatch(said(1), /others/);
+  const html = said(3), last = html.slice(html.indexOf('<h3>others</h3>'));
+  assert.equal(html.match(/<h3>/g).length, 2);
+  assert.ok(html.indexOf('<h3>big') < html.indexOf('<h3>others'));
+  assert.match(last, /<summary>p\d, p\d and p\d, <span>1 fix each<\/span>/);
+  for (const i of [1, 2, 3]) assert.match(last, new RegExp(`p${i}: <a href="https://github.com/x/p${i}/pull/1">mend ${i}</a>`));
+  assert.match(html, /5 so far/);
+  assert.match(said(6), /<summary>p\d, p\d, p\d and 3 more, </);
+});
+
 test('no photo gives away where or when it was taken', async () => {
   const dir = new URL('src/static/photos/', root);
   for (const file of await readdir(dir)) assert.ok(!/Exif|EXIF|http:\/\/ns\.adobe\.com\/xap/.test(await readFile(new URL(file, dir), 'latin1')), `${file} still has its hidden data, strip it first`);

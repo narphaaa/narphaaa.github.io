@@ -41,7 +41,7 @@ hidden until there's something in it:
 
 ### fixes
 
-merged PRs to other people's public repos show up by themselves the next morning. in `content/fixes.json`:
+merged PRs to other people's public repos show up by themselves the next morning. projects with only one fix share a line at the end. in `content/fixes.json`:
 
 - `why`: goes after the count at the top, optional
 - `about`: what the project is, in a few words
