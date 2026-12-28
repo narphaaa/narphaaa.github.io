@@ -62,7 +62,7 @@ test('no photo gives away where or when it was taken', async () => {
 test('mountains need photos with descriptions, and only get arrows with more than one', () => {
   assert.equal(renderClimbed([]), '');
   const one = { photo: 'a.webp', size: [3, 4], alt: 'a hill' }, ok = { name: 'a <hill>', date: '2026-10-01', about: 'up', photos: [one] };
-  assert.match(renderClimbed([ok]), /<img src="\/photos\/a.webp" alt="a hill" width="3" height="4" loading="lazy">.*<figcaption>a &lt;hill&gt;, <time datetime="2026-10-01">1 oct 2026</);
+  assert.match(renderClimbed([ok]), /<img src="\/photos\/a.webp" alt="a hill" width="3" height="4" loading="lazy">.*<figcaption>a &lt;hill&gt; <time datetime="2026-10-01">1 oct 2026</);
   assert.doesNotMatch(renderClimbed([ok]), /<button/);
   assert.equal(renderClimbed([{ ...ok, photos: [one, one] }]).match(/<button/g).length, 2);
   for (const bad of [{ photo: '../a.webp' }, { photo: undefined }, { alt: '' }]) assert.throws(() => renderClimbed([{ ...ok, photos: [{ ...one, ...bad }] }]), JSON.stringify(bad));

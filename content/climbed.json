@@ -18,8 +18,8 @@
   {
     "name": "lion rock, hong kong", "date": "2026-03-21", "about": "only 495m, but you can see basically all of kowloon",
     "photos": [
-      { "photo": "lion-rock-city.webp", "size": [1000, 1333], "alt": "looking over the edge of a rocky cliff at hundreds of tower blocks far below, under low cloud" },
-      { "photo": "lion-rock.webp", "size": [960, 1280], "alt": "sitting on the rocks at the top with my feet up, with the whole city below" }
+      { "photo": "lion-rock.webp", "size": [960, 1280], "alt": "sitting on the rocks at the top with my feet up, with the whole city below" },
+      { "photo": "lion-rock-city.webp", "size": [1000, 1333], "alt": "looking over the edge of a rocky cliff at hundreds of tower blocks far below, under low cloud" }
     ]
   }
 ]

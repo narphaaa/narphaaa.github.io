@@ -49,7 +49,7 @@ export function renderClimbed(climbed) {
     if (!photos?.length) throw new Error(`${name} needs at least one photo`);
     const arrows = photos.length > 1 ? `<div class="arrows" hidden>${arrow(-1, 'previous photo', 'M15 5l-7 7 7 7')}<span class="count" aria-live="polite"></span>${arrow(1, 'next photo', 'M9 5l7 7-7 7')}</div>` : '';
     return `<figure><div class="${arrows ? 'slides' : 'single'}"><div class="track"${arrows ? ` tabindex="0" role="group" aria-label="${escape(name)} photos"` : ''}>${photos.map(photo).join('')}</div>${arrows}</div>`
-      + `<figcaption>${escape(name)}, <time datetime="${escape(date)}">${day(date)}</time><span class="why">${escape(about)}</span></figcaption></figure>`;
+      + `<figcaption>${escape(name)} <time datetime="${escape(date)}">${day(date)}</time><span class="why">${escape(about)}</span></figcaption></figure>`;
   }), ' class="climbed"');
 }
 
