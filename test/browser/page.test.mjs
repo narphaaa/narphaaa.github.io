@@ -53,7 +53,7 @@ test('github and twitter are easy to find on every page', async ({ page }) => {
 
 test('the arrows go through every mountain photo and round again', async ({ page }) => {
   await page.goto('/');
-  for (const [name, total] of [['lake district', 3], ['snowdon', 2]]) {
+  for (const [name, total] of [['lake district', 3], ['snowdon', 3], ['lion rock', 2]]) {
     const card = page.locator('.climbed figure', { hasText: name }), next = card.getByRole('button', { name: 'next photo' });
     await expect(card.locator('img')).toHaveCount(total);
     await next.scrollIntoViewIfNeeded();
@@ -81,6 +81,16 @@ test('clicking fast or swiping keeps the photo count right', async ({ page }) =>
   await expect(card.locator('.count')).toHaveText('3/3');
   await page.waitForTimeout(900);
   await expect(card.locator('.count')).toHaveText('3/3');
+  // clicks landing at every point of the slide and the snap after it.
+  const at = () => card.locator('.track').evaluate(t => t.scrollLeft / t.clientWidth);
+  let want = 2;
+  for (const gap of [30, 90, 150, 210, 270, 330, 390, 450, 510, 600, 700]) {
+    await next.evaluate(b => b.click());
+    want = (want + 1) % 3;
+    await page.waitForTimeout(gap);
+  }
+  await expect.poll(at).toBe(want);   // exactly, so no edge of the next photo shows
+  await expect(card.locator('.count')).toHaveText(`${want + 1}/3`);
   await card.locator('.track').evaluate(t => t.scrollTo({ left: t.clientWidth, behavior: 'instant' }));
   await expect(card.locator('.count')).toHaveText('2/3');
 });

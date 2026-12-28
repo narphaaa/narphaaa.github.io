@@ -57,10 +57,11 @@ summary{cursor:pointer;width:fit-content}
 summary span{color:var(--soft)}
 details[open] summary{margin-bottom:.4rem}
 details ul{margin-bottom:.8rem}
-.climbed{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.climbed{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
 .climbed figure,.climbed li{margin:0}
 .climbed figcaption{margin-top:.6rem}
-.slides{position:relative}
+.climbed time{white-space:nowrap}
+.slides{position:relative;width:round(down,100%,1px)}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .track::-webkit-scrollbar{display:none}
 .track img{flex:0 0 100%;width:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always;background:#eceef1}

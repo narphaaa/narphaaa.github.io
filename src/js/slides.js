@@ -2,22 +2,28 @@
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 for (const slides of document.querySelectorAll('.slides')) {
-  const track = slides.querySelector('.track'), count = slides.querySelector('.count');
-  const total = track.children.length, here = () => Math.round(track.scrollLeft / track.clientWidth);
-  let at = 0, still = 0;   // at is where it's heading, so fast clicks don't get lost
+  const track = slides.querySelector('.track'), count = slides.querySelector('.count'), total = track.children.length;
+  let at = 0, asked = false, still = 0;   // asked means an arrow is moving it, not a finger
 
   const label = () => { count.textContent = `${at + 1}/${total}`; };
-  function go(by) {
-    at = (at + by + total) % total;
-    track.scrollTo({ left: at * track.clientWidth, behavior: calm.matches ? 'instant' : 'smooth' });
+  const move = behavior => track.scrollTo({ left: at * track.clientWidth, behavior });
+  const wait = () => { clearTimeout(still); still = setTimeout(settle, 150); };
+
+  // once it stops moving. a click while it's still snapping into place can get dropped by the browser, so check.
+  function settle() {
+    const here = Math.round(track.scrollLeft / track.clientWidth);
+    if (asked && here !== at) move('instant');
+    else at = here;
+    asked = false;
     label();
   }
-  track.addEventListener('scroll', () => {
-    clearTimeout(still);
-    still = setTimeout(() => { at = here(); label(); }, 120);
-  }, { passive: true });
+  for (const b of slides.querySelectorAll('button')) b.addEventListener('click', () => {
+    at = (at + +b.dataset.by + total) % total; asked = true;
+    move(calm.matches ? 'instant' : 'smooth'); label(); wait();
+  });
+  track.addEventListener('scroll', wait, { passive: true });
+  for (const by of ['pointerdown', 'wheel', 'keydown']) track.addEventListener(by, () => { asked = false; }, { passive: true });
 
-  for (const b of slides.querySelectorAll('button')) b.addEventListener('click', () => go(+b.dataset.by));
   slides.querySelector('.arrows').hidden = false;
   label();
 }

@@ -8,10 +8,18 @@
     ]
   },
   {
-    "name": "snowdon", "date": "2026-08-25", "about": "up the watkin path. couldn't see anything",
+    "name": "snowdon", "date": "2026-08-25", "about": "up the watkin path. sunny at the bottom, couldn't see anything at the top",
     "photos": [
+      { "photo": "snowdon-start.webp", "size": [1000, 1333], "alt": "sitting in long grass in the sun, looking across a green valley to rocky mountains, a friend sitting further down" },
       { "photo": "snowdon.webp", "size": [1000, 1333], "alt": "my legs and boots on a rocky slope, with nothing but thick fog past the edge" },
       { "photo": "snowdon-ridge.webp", "size": [1000, 1333], "alt": "two people walking along a rocky ridge that disappears into the fog" }
+    ]
+  },
+  {
+    "name": "lion rock, hong kong", "date": "2026-03-21", "about": "only 495m, but you can see basically all of kowloon",
+    "photos": [
+      { "photo": "lion-rock-city.webp", "size": [1000, 1333], "alt": "looking over the edge of a rocky cliff at hundreds of tower blocks far below, under low cloud" },
+      { "photo": "lion-rock.webp", "size": [960, 1280], "alt": "sitting on the rocks at the top with my feet up, with the whole city below" }
     ]
   }
 ]
