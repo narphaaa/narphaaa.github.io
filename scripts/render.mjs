@@ -42,12 +42,12 @@ function photo({ photo: file, alt, size }) {
   return `<img src="/photos/${file}" alt="${escape(alt)}"${size ? ` width="${+size[0]}" height="${+size[1]}"` : ''} loading="lazy">`;
 }
 
-const arrow = (by, label, path) => `<button type="button" data-by="${by}" aria-label="${label}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
+const arrow = (by, label, path) => `<button type="button" data-by="${by}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
 export function renderClimbed(climbed) {
   if (!climbed.length) return '';
   return '<h2>climbed</h2>\n' + list(climbed.map(({ name, date, about, photos }) => {
     if (!photos?.length) throw new Error(`${name} needs at least one photo`);
-    const arrows = photos.length > 1 ? arrow(-1, 'previous photo', 'M15 5l-7 7 7 7') + arrow(1, 'next photo', 'M9 5l7 7-7 7') + '<span class="count" aria-live="polite" hidden></span>' : '';
+    const arrows = photos.length > 1 ? `<div class="arrows" hidden>${arrow(-1, 'previous photo', 'M15 5l-7 7 7 7')}<span class="count" aria-live="polite"></span>${arrow(1, 'next photo', 'M9 5l7 7-7 7')}</div>` : '';
     return `<figure><div class="${arrows ? 'slides' : 'single'}"><div class="track"${arrows ? ` tabindex="0" role="group" aria-label="${escape(name)} photos"` : ''}>${photos.map(photo).join('')}</div>${arrows}</div>`
       + `<figcaption>${escape(name)}, <time datetime="${escape(date)}">${day(date)}</time><span class="why">${escape(about)}</span></figcaption></figure>`;
   }), ' class="climbed"');

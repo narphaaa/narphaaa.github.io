@@ -17,6 +17,7 @@ for (const slides of document.querySelectorAll('.slides')) {
     still = setTimeout(() => { at = here(); label(); }, 120);
   }, { passive: true });
 
-  for (const b of slides.querySelectorAll('button')) { b.hidden = false; b.addEventListener('click', () => go(+b.dataset.by)); }
-  count.hidden = false; label();
+  for (const b of slides.querySelectorAll('button')) b.addEventListener('click', () => go(+b.dataset.by));
+  slides.querySelector('.arrows').hidden = false;
+  label();
 }
