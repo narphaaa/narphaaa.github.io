@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { createTestHarness } from 'wrangler';
 
-const SITE = 'https://narphaaa.github.io', it = { name: 'site' };
+const SITE = 'https://narphaaa.com', it = { name: 'site' };
 const server = createTestHarness({ root: fileURLToPath(new URL('..', import.meta.url)), workers: [{ configPath: './wrangler.jsonc' }] });
 before(() => server.listen());
 beforeEach(() => server.reset());
@@ -97,6 +97,7 @@ test('nothing it keeps says who you are', async () => {
 
 test('only the site can use it, and it only listens', async () => {
   assert.equal((await visit('1.1.1.1', { origin: 'https://example.com' })).status, 403);
+  assert.deepEqual((await visit('1.1.1.1', { origin: 'https://narphaaa.github.io', agent: 'check-bot' })).heard, ['0'], 'the old address still works');
   assert.equal((await visit('1.1.1.1', { origin: `${SITE}.example.com` })).status, 403);
   assert.equal((await worker().fetch('/')).status, 426);
   const a = await visit('1.1.1.1');

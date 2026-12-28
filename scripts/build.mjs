@@ -12,7 +12,7 @@ import { fill, escape, day, renderWriting, renderClimbed, renderMade, renderLog,
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const REPO = 'narphaaa/narphaaa.github.io';
-const URL_ = process.env.SITE_URL ?? 'https://narphaaa.github.io';
+const URL_ = process.env.SITE_URL ?? 'https://narphaaa.com';
 const VISITS = process.env.VISITS_URL ?? 'wss://visits.narphaaa.workers.dev';   // see counter/
 const read = (...p) => readFile(join(ROOT, ...p), 'utf8'), json = async (...p) => JSON.parse(await read(...p));
 

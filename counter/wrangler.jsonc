@@ -5,5 +5,5 @@
   "durable_objects": { "bindings": [{ "name": "VISITS", "class_name": "Visits" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Visits"] }],
   // only pages from here can count. separate more with a space.
-  "vars": { "SITES": "https://narphaaa.github.io" }
+  "vars": { "SITES": "https://narphaaa.com https://narphaaa.github.io" }
 }

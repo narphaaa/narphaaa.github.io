@@ -124,7 +124,7 @@ jobs:
     permissions:
       issues: write
     steps:
-      - run: gh issue close "$NUMBER" --repo "$REPO" --comment "it's up on https://narphaaa.github.io, thanks for drawing something"
+      - run: gh issue close "$NUMBER" --repo "$REPO" --comment "it's up on https://narphaaa.com, thanks for drawing something"
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.issue.number }}

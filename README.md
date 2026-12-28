@@ -1,6 +1,6 @@
-# narphaaa.github.io
+# narphaaa.com
 
-my website: https://narphaaa.github.io
+my website: https://narphaaa.com
 
 ![the word nathan made of blue dots, with small radio posts around it](src/static/og.png)
 
@@ -24,7 +24,7 @@ editing on github is fine, it's live a couple of minutes after you commit. if a 
 
 ### links
 
-`https://narphaaa.github.io/#say=sam` opens with sam in the room instead of nathan. 12 characters max.
+`https://narphaaa.com/#say=sam` opens with sam in the room instead of nathan. 12 characters max.
 
 ### log
 
@@ -104,7 +104,7 @@ npm run deploy
 
 it prints an address, which goes in `VISITS` in [`build.mjs`](scripts/build.mjs) with `wss://` at the front. deploying again keeps the count, deleting the worker loses it.
 
-own domain: set it in settings > pages, add the dns records it gives you, then add `SITE_URL: https://your.domain` next to `GITHUB_TOKEN` in `site.yml` so link previews use it. add it to `SITES` in [`counter/wrangler.jsonc`](counter/wrangler.jsonc) too and deploy the counter, or the visits stop.
+the domain is on porkbun and renews every december. dns is an `ALIAS` on the main domain and a `CNAME` on `www`, both pointing to `narphaaa.github.io`, which still works and sends people to the new one. to change domain: settings > pages, `SITE_URL` in [`build.mjs`](scripts/build.mjs), and `SITES` in [`counter/wrangler.jsonc`](counter/wrangler.jsonc) (then deploy the counter, or the visits stop).
 
 ## licence
 

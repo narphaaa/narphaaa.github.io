@@ -7,7 +7,7 @@ const MOST = 20;   // from one address in a day. plenty for a shared house, not 
 
 export default {
   async fetch(request, env) {
-    if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return new Response('this counts visits to narphaaa.github.io\n', { status: 426, headers: { upgrade: 'websocket' } });
+    if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return new Response('this counts visits to narphaaa.com\n', { status: 426, headers: { upgrade: 'websocket' } });
     if (!env.SITES.split(' ').includes(request.headers.get('origin'))) return new Response('not from here\n', { status: 403 });
     return env.VISITS.get(env.VISITS.idFromName('site')).fetch(request);
   },
