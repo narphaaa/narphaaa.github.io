@@ -51,20 +51,38 @@ test('github and twitter are easy to find on every page', async ({ page }) => {
   }
 });
 
-test('the mountain photos load, side by side and the right shape', async ({ page }) => {
+test('the arrows go through every mountain photo and round again', async ({ page }) => {
   await page.goto('/');
-  const photos = page.locator('.climbed img');
-  await expect(photos).toHaveCount(3);
-  for (const img of await photos.all()) {
-    await img.scrollIntoViewIfNeeded();
-    await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
-    const [real, claimed, shown] = await img.evaluate(i => [i.naturalWidth / i.naturalHeight, i.getAttribute('width') / i.getAttribute('height'), i.clientWidth / i.clientHeight]);
-    expect(claimed).toBeCloseTo(real, 2);
-    expect(shown).toBeCloseTo(real, 1);
+  for (const [name, total] of [['lake district', 3], ['snowdon', 2]]) {
+    const card = page.locator('.climbed figure', { hasText: name }), next = card.getByRole('button', { name: 'next photo' });
+    await expect(card.locator('img')).toHaveCount(total);
+    await next.scrollIntoViewIfNeeded();
+    for (let k = 0; k <= total; k++) {
+      const img = card.locator('img').nth(k % total);
+      await expect(card.locator('.count')).toHaveText(`${k % total + 1}/${total}`);
+      await expect(img).toBeInViewport({ ratio: 0.5 });
+      await expect.poll(() => img.evaluate(i => Math.abs(i.getBoundingClientRect().left - i.parentElement.getBoundingClientRect().left))).toBeLessThan(2);
+      await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+      const [real, claimed, shown] = await img.evaluate(i => [i.naturalWidth / i.naturalHeight, i.getAttribute('width') / i.getAttribute('height'), i.clientWidth / i.clientHeight]);
+      expect(claimed).toBeCloseTo(real, 2);
+      expect(shown).toBeCloseTo(real, 1);
+      await next.click();
+    }
+    await card.getByRole('button', { name: 'previous photo' }).click();
+    await expect(card.locator('.count')).toHaveText(`1/${total}`);
   }
-  // on a phone the first one is big, with the other two under it.
-  const [a, b] = await Promise.all([photos.nth(1).boundingBox(), photos.nth(2).boundingBox()]);
-  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+});
+
+test('clicking fast or swiping keeps the photo count right', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('.climbed figure').first(), next = card.getByRole('button', { name: 'next photo' });
+  await next.scrollIntoViewIfNeeded();
+  await next.evaluate(b => { b.click(); b.click(); });
+  await expect(card.locator('.count')).toHaveText('3/3');
+  await page.waitForTimeout(900);
+  await expect(card.locator('.count')).toHaveText('3/3');
+  await card.locator('.track').evaluate(t => t.scrollTo({ left: t.clientWidth, behavior: 'instant' }));
+  await expect(card.locator('.count')).toHaveText('2/3');
 });
 
 test('a wrong address gives a 404', async ({ page }) => {

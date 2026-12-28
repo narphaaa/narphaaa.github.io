@@ -1,5 +1,17 @@
 [
-  { "name": "helvellyn", "about": "up striding edge", "photo": "helvellyn.webp", "size": [1000, 1333], "alt": "looking back down a narrow rocky ridge with steep drops on both sides, someone scrambling up on their hands, and my boots in front" },
-  { "name": "catstycam", "about": "same day. that's me, with red tarn behind", "photo": "catstycam.webp", "size": [1000, 1333], "alt": "me in a grey fleece with my hand over my nose and mouth, a small lake and a dark ridge behind me" },
-  { "name": "snowdon", "about": "up the watkin path. couldn't see anything", "photo": "snowdon.webp", "size": [1000, 1333], "alt": "my legs and boots on a rocky slope, with nothing but thick fog past the edge" }
+  {
+    "name": "lake district", "date": "2026-10-01", "about": "helvellyn by striding edge, then catstycam. done scafell pike too",
+    "photos": [
+      { "photo": "helvellyn.webp", "size": [1000, 1333], "alt": "looking back down a narrow rocky ridge with steep drops on both sides, someone scrambling up on their hands, and my boots in front" },
+      { "photo": "catstycam.webp", "size": [1000, 1333], "alt": "me in a grey fleece with my hand over my nose and mouth, a small lake and a dark ridge behind me" },
+      { "photo": "catstycam-top.webp", "size": [1000, 1333], "alt": "two friends standing on a rocky top, with the sun coming through big clouds behind them" }
+    ]
+  },
+  {
+    "name": "snowdon", "date": "2026-08-26", "about": "up the watkin path. couldn't see anything",
+    "photos": [
+      { "photo": "snowdon.webp", "size": [1000, 1333], "alt": "my legs and boots on a rocky slope, with nothing but thick fog past the edge" },
+      { "photo": "snowdon-ridge.webp", "size": [1000, 1333], "alt": "two people walking along a rocky ridge that disappears into the fog" }
+    ]
+  }
 ]

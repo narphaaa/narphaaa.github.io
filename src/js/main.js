@@ -2,6 +2,7 @@ import { Room, GX, GY, CELLS, disc, stroke, stepAside } from './solver.js';
 import { Camera, draw, AIM } from './view.js';
 import { encode, decode } from './codec.js';
 import { shapes } from './shapes.js';
+import './slides.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('room'), g = canvas.getContext('2d');

@@ -18,7 +18,7 @@ test('the real content files are valid', async () => {
   renderLog(log);
   const climbed = await json('content/climbed.json');
   renderClimbed(climbed);
-  for (const { photo } of climbed) await access(new URL(`src/static/photos/${photo}`, root));
+  for (const { photo } of climbed.flatMap(c => c.photos)) await access(new URL(`src/static/photos/${photo}`, root));
   const writing = await json('content/writing.json');
   renderWriting(writing);
   for (const { slug } of writing) await access(new URL(`content/writing/${slug}.html`, root));
@@ -59,11 +59,14 @@ test('no photo gives away where or when it was taken', async () => {
   for (const file of await readdir(dir)) assert.ok(!/Exif|EXIF|http:\/\/ns\.adobe\.com\/xap/.test(await readFile(new URL(file, dir), 'latin1')), `${file} still has its hidden data, strip it first`);
 });
 
-test('mountains need a photo and a description of it', () => {
+test('mountains need photos with descriptions, and only get arrows with more than one', () => {
   assert.equal(renderClimbed([]), '');
-  const ok = { name: 'a <hill>', about: 'up', photo: 'a.webp', size: [3, 4], alt: 'a hill' };
-  assert.match(renderClimbed([ok]), /<img src="\/photos\/a.webp" alt="a hill" width="3" height="4" loading="lazy"><figcaption>a &lt;hill&gt;/);
-  for (const bad of [{ photo: '../a.webp' }, { photo: undefined }, { alt: '' }]) assert.throws(() => renderClimbed([{ ...ok, ...bad }]), JSON.stringify(bad));
+  const one = { photo: 'a.webp', size: [3, 4], alt: 'a hill' }, ok = { name: 'a <hill>', date: '2026-10-01', about: 'up', photos: [one] };
+  assert.match(renderClimbed([ok]), /<img src="\/photos\/a.webp" alt="a hill" width="3" height="4" loading="lazy">.*<figcaption>a &lt;hill&gt;, <time datetime="2026-10-01">1 oct 2026</);
+  assert.doesNotMatch(renderClimbed([ok]), /<button/);
+  assert.equal(renderClimbed([{ ...ok, photos: [one, one] }]).match(/<button/g).length, 2);
+  for (const bad of [{ photo: '../a.webp' }, { photo: undefined }, { alt: '' }]) assert.throws(() => renderClimbed([{ ...ok, photos: [{ ...one, ...bad }] }]), JSON.stringify(bad));
+  for (const bad of [{ photos: [] }, { photos: undefined }, { date: '1st oct' }]) assert.throws(() => renderClimbed([{ ...ok, ...bad }]), JSON.stringify(bad));
 });
 
 test('writing is newest first, links to its page, and is strict about mistakes', () => {
