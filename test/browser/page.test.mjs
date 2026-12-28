@@ -54,7 +54,7 @@ test('github and twitter are easy to find on every page', async ({ page }) => {
 test('the mountain photos load, side by side and the right shape', async ({ page }) => {
   await page.goto('/');
   const photos = page.locator('.climbed img');
-  await expect(photos).toHaveCount(2);
+  await expect(photos).toHaveCount(3);
   for (const img of await photos.all()) {
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
@@ -62,7 +62,8 @@ test('the mountain photos load, side by side and the right shape', async ({ page
     expect(claimed).toBeCloseTo(real, 2);
     expect(shown).toBeCloseTo(real, 1);
   }
-  const [a, b] = await Promise.all([photos.first().boundingBox(), photos.last().boundingBox()]);
+  // on a phone the first one is big, with the other two under it.
+  const [a, b] = await Promise.all([photos.nth(1).boundingBox(), photos.nth(2).boundingBox()]);
   expect(Math.abs(a.y - b.y)).toBeLessThan(2);
 });
 

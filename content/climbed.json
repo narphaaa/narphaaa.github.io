@@ -1,4 +1,5 @@
 [
-  { "name": "helvellyn", "about": "up striding edge, then over to catstycam", "photo": "helvellyn.webp", "size": [1000, 1333], "alt": "looking back down a narrow rocky ridge with steep drops on both sides, someone scrambling up on their hands, and my boots in front" },
+  { "name": "helvellyn", "about": "up striding edge", "photo": "helvellyn.webp", "size": [1000, 1333], "alt": "looking back down a narrow rocky ridge with steep drops on both sides, someone scrambling up on their hands, and my boots in front" },
+  { "name": "catstycam", "about": "same day. that's me, with red tarn behind", "photo": "catstycam.webp", "size": [1000, 1333], "alt": "me in a grey fleece with my hand over my nose and mouth, a small lake and a dark ridge behind me" },
   { "name": "snowdon", "about": "up the watkin path. couldn't see anything", "photo": "snowdon.webp", "size": [1000, 1333], "alt": "my legs and boots on a rocky slope, with nothing but thick fog past the edge" }
 ]
