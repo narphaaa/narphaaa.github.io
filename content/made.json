@@ -1,5 +1,6 @@
 [
   { "kind": "radio", "name": "RTI simulator", "url": "https://0xnath-rti.vercel.app", "about": "finds people in a room using just radio signals", "why": "i got curious how you can basically see stuff with only signals. the thing up there is a small version of it.", "shape": "person" },
+  { "kind": "android", "name": "opmax", "url": "https://github.com/narphaaa/opmax", "about": "shows your sleep, recovery and heart rate from a WHOOP strap, all on your phone", "why": "built on noop. people were having a bad time using it, so i redesigned it and made the syncing better.", "shape": "heartbeat" },
   { "kind": "web", "name": "locus", "url": "https://locusmaths.co.uk", "about": "all the further maths exam resources in one place", "why": "i hated going to different places to find them, so i put them together and organised them.", "shape": "graph" },
   { "kind": "web", "name": "willitrun", "url": "https://narphaaa.github.io/willitrun/", "about": "checks if your GPU can run an AI model", "why": "i was working it out by hand every time.", "shape": "gpu" },
   { "kind": "desktop", "name": "veilbrowse", "url": "https://veilbrowse.dev", "about": "browser profiles for linux that each look like a different computer", "shape": "windows" },

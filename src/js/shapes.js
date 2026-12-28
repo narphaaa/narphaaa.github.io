@@ -12,6 +12,11 @@ export const shapes = {
     t.lineWidth = 3.5;
     for (const r of [22, 34, 46]) for (const side of [0, Math.PI]) { t.beginPath(); t.arc(64, 18, r, side - 0.36, side + 0.36); t.stroke(); }
   },
+  heartbeat(t) {
+    t.lineWidth = 4; t.lineJoin = 'round'; t.beginPath();
+    for (const [x, y] of [[8, 21], [34, 21], [40, 14], [46, 21], [54, 21], [62, 4], [71, 32], [78, 21], [88, 21], [95, 13], [102, 21], [120, 21]]) t.lineTo(x, y);
+    t.stroke();
+  },
   graph(t) {
     t.fillRect(24, 17, 80, 3); t.fillRect(62, 2, 3, 32);
     t.lineWidth = 4; t.beginPath();
