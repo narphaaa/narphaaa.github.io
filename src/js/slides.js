@@ -17,13 +17,13 @@ for (const slides of document.querySelectorAll('.slides')) {
     asked = false;
     label();
   }
-  for (const b of slides.querySelectorAll('[data-by]')) b.addEventListener('click', () => {
+  for (const b of slides.querySelectorAll('button')) b.addEventListener('click', () => {
     at = (at + +b.dataset.by + total) % total; asked = true;
     move(calm.matches ? 'instant' : 'smooth'); label(); wait();
   });
   track.addEventListener('scroll', wait, { passive: true });
   for (const by of ['pointerdown', 'wheel', 'keydown']) track.addEventListener(by, () => { asked = false; }, { passive: true });
 
-  slides.querySelector('.arrows').hidden = slides.querySelector('.bar').hidden = false;
+  slides.querySelector('.arrows').hidden = false;
   label();
 }

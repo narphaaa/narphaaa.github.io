@@ -6,14 +6,14 @@ my website: https://narphaaa.github.io
 
 the name at the top isn't drawn by the page, it's worked out from which of 1,744 simulated radio links get blocked. [how it works](docs/how-the-room-works.md).
 
-no framework, no cookies. about 20 KB compressed plus one font and the photos.
+no framework, no cookies. about 11 KB compressed plus one font.
 
 ## changing stuff
 
 - projects: [`content/made.json`](content/made.json)
   (`why` is optional. `shape` is what the room turns into when you point at it (or a small copy next to it, if you've scrolled past the room), they're drawn in [`shapes.js`](src/js/shapes.js))
 - writing: a line in [`content/writing.json`](content/writing.json) and the text in `content/writing/<slug>.html`, which ends up at `/<slug>/`
-- mountains: [`content/climbed.json`](content/climbed.json), photos go in `src/static/photos/`. more than one photo turns into a slideshow. `size` is the photo's width and height, so the page doesn't jump while it loads. strip the location first: `magick in.jpg -auto-orient -resize 1000x -strip out.webp`. to make one you can [go in](#go-in), there's one more step
+- mountains: [`content/climbed.json`](content/climbed.json), photos go in `src/static/photos/`. more than one photo turns into a slideshow. `size` is the photo's width and height, so the page doesn't jump while it loads. strip the location first: `magick in.jpg -auto-orient -resize 1000x -strip out.webp`
 - electronics log: [`content/log.json`](content/log.json)
 - which fixes show first or get left out: [`content/fixes.json`](content/fixes.json)
 - intro: [`src/index.html`](src/index.html)
@@ -56,23 +56,6 @@ merged PRs to other people's public repos show up by themselves the next morning
 
 nothing shows without the label and only i can add it. if someone edits the issue after that, the drawing comes off at the next update until it's labelled again. shows the newest 60.
 
-### go in
-
-press "go in" on a mountain photo and it fills the screen, then the camera walks into it with a dolly zoom: it moves forward while the lens gets wider, so close things rush past and the background falls away. move, drag or use the arrow keys to look around. scroll, pinch or press + and - to walk.
-
-a photo needs to know how close everything is, and what's behind the close things for when they move out of the way. this works both out on your own computer (needs [uv](https://docs.astral.sh/uv/), and downloads 310 MB the first time):
-
-```bash
-uv run scripts/depth.py src/static/photos/helvellyn.webp
-```
-
-then in `climbed.json`:
-
-- `in`: where to walk to, across and down the photo from 0 to 1, like `[0.33, 0.42]`. a third number stops it going too far, for when it looks weird up close
-- `big`: optional, `true` if there's a sharper version in `photos/big/` (same crop, 1600 wide)
-
-leave `in` out for photos where something's right in your face, there's nowhere to walk.
-
 ### visits
 
 the number in the footer is a tiny cloudflare worker in [`counter/`](counter). the page stays connected to it, so it goes up while you're looking at it.
@@ -97,7 +80,7 @@ for the browser tests run `npx playwright install chromium` once, or set `CHROME
 
 ```
 content/    what the page says
-src/js/     solver.js (maths), view.js (dots), codec.js (drawings as text), shapes.js (project shapes), slides.js (photo arrows), goin.js and walk.js (walking into photos), main.js (the page)
+src/js/     solver.js (maths), view.js (dots), codec.js (drawings as text), shapes.js (project shapes), slides.js (photo arrows), main.js (the page)
 scripts/    building it
 counter/    the visit counter, separate from the site
 test/       unit and browser tests

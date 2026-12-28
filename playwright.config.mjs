@@ -1,8 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // CHROME=/path/to/chrome uses a browser you already have instead of Playwright's own.
-// the flag draws 3D without a graphics card, for "go in".
-const launchOptions = { args: ['--enable-unsafe-swiftshader'], ...(process.env.CHROME && { executablePath: process.env.CHROME }) };
+const launchOptions = process.env.CHROME ? { executablePath: process.env.CHROME } : {};
 
 export default defineConfig({
   testDir: 'test/browser',

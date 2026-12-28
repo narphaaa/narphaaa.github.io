@@ -2,24 +2,24 @@
   {
     "name": "lake district", "date": "2026-10-01", "about": "helvellyn by striding edge, then catstycam",
     "photos": [
-      { "photo": "helvellyn.webp", "size": [1000, 1333], "in": [0.33, 0.42], "big": true, "alt": "looking back down a narrow rocky ridge with steep drops on both sides, someone scrambling up on their hands, and my boots in front" },
+      { "photo": "helvellyn.webp", "size": [1000, 1333], "alt": "looking back down a narrow rocky ridge with steep drops on both sides, someone scrambling up on their hands, and my boots in front" },
       { "photo": "catstycam.webp", "size": [1000, 1333], "alt": "me in a grey fleece with my hand over my nose and mouth, a small lake and a dark ridge behind me" },
-      { "photo": "catstycam-top.webp", "size": [1000, 1333], "in": [0.64, 0.5], "big": true, "alt": "two friends standing on a rocky top, with the sun coming through big clouds behind them" }
+      { "photo": "catstycam-top.webp", "size": [1000, 1333], "alt": "two friends standing on a rocky top, with the sun coming through big clouds behind them" }
     ]
   },
   {
     "name": "snowdon", "date": "2026-08-25", "about": "up the watkin path. sunny at the bottom, couldn't see anything at the top",
     "photos": [
-      { "photo": "snowdon-start.webp", "size": [1000, 1333], "in": [0.4, 0.48], "alt": "sitting in long grass in the sun, looking across a green valley to rocky mountains, a friend sitting further down" },
-      { "photo": "snowdon.webp", "size": [1000, 1333], "in": [0.5, 0.56], "big": true, "alt": "my legs and boots on a rocky slope, with nothing but thick fog past the edge" },
-      { "photo": "snowdon-ridge.webp", "size": [1000, 1333], "in": [0.68, 0.64], "big": true, "alt": "two people walking along a rocky ridge that disappears into the fog" }
+      { "photo": "snowdon-start.webp", "size": [1000, 1333], "alt": "sitting in long grass in the sun, looking across a green valley to rocky mountains, a friend sitting further down" },
+      { "photo": "snowdon.webp", "size": [1000, 1333], "alt": "my legs and boots on a rocky slope, with nothing but thick fog past the edge" },
+      { "photo": "snowdon-ridge.webp", "size": [1000, 1333], "alt": "two people walking along a rocky ridge that disappears into the fog" }
     ]
   },
   {
     "name": "lion rock, hong kong", "date": "2026-03-21", "about": "only 495m, but you can see basically all of kowloon",
     "photos": [
-      { "photo": "lion-rock.webp", "size": [960, 1280], "in": [0.45, 0.42], "alt": "sitting on the rocks at the top with my feet up, with the whole city below" },
-      { "photo": "lion-rock-city.webp", "size": [1000, 1333], "in": [0.5, 0.52, 0.6], "big": true, "alt": "looking over the edge of a rocky cliff at hundreds of tower blocks far below, under low cloud" }
+      { "photo": "lion-rock.webp", "size": [960, 1280], "alt": "sitting on the rocks at the top with my feet up, with the whole city below" },
+      { "photo": "lion-rock-city.webp", "size": [1000, 1333], "alt": "looking over the edge of a rocky cliff at hundreds of tower blocks far below, under low cloud" }
     ]
   }
 ]

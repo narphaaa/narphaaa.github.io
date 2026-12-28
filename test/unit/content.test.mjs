@@ -18,8 +18,7 @@ test('the real content files are valid', async () => {
   renderLog(log);
   const climbed = await json('content/climbed.json');
   renderClimbed(climbed);
-  for (const p of climbed.flatMap(c => c.photos)) for (const folder of ['', ...(p.in ? ['depth/', 'behind/'] : []), ...(p.big ? ['big/'] : [])])
-    await access(new URL(`src/static/photos/${folder}${p.photo}`, root)).catch(() => assert.fail(`photos/${folder}${p.photo} is missing${folder === 'big/' ? '' : ', scripts/depth.py makes it'}`));
+  for (const { photo } of climbed.flatMap(c => c.photos)) await access(new URL(`src/static/photos/${photo}`, root));
   const writing = await json('content/writing.json');
   renderWriting(writing);
   for (const { slug } of writing) await access(new URL(`content/writing/${slug}.html`, root));
@@ -70,7 +69,7 @@ test('projects with one fix share a line', () => {
 
 test('no photo gives away where or when it was taken', async () => {
   const dir = new URL('src/static/photos/', root);
-  for (const file of await readdir(dir, { recursive: true })) if (/\.\w+$/.test(file)) assert.ok(!/Exif|EXIF|http:\/\/ns\.adobe\.com\/xap/.test(await readFile(new URL(file, dir), 'latin1')), `${file} still has its hidden data, strip it first`);
+  for (const file of await readdir(dir)) assert.ok(!/Exif|EXIF|http:\/\/ns\.adobe\.com\/xap/.test(await readFile(new URL(file, dir), 'latin1')), `${file} still has its hidden data, strip it first`);
 });
 
 test('mountains need photos with descriptions, and only get arrows with more than one', () => {
@@ -79,9 +78,6 @@ test('mountains need photos with descriptions, and only get arrows with more tha
   assert.match(renderClimbed([ok]), /<img src="\/photos\/a.webp" alt="a hill" width="3" height="4" loading="lazy">.*<figcaption>a &lt;hill&gt; <time datetime="2026-10-01">1 oct 2026</);
   assert.doesNotMatch(renderClimbed([ok]), /<button/);
   assert.equal(renderClimbed([{ ...ok, photos: [one, one] }]).match(/<button/g).length, 2);
-  const deep = renderClimbed([{ ...ok, photos: [{ ...one, in: [0.5, 0.4], big: true }] }]);
-  assert.match(deep, /data-in="0.5 0.4" data-big="\/photos\/big\/a.webp".*<button type="button" class="in" hidden>go in/);
-  for (const to of [[0.5], [0, 0.5], [0.5, 1.2], ['"', 0.5]]) assert.throws(() => renderClimbed([{ ...ok, photos: [{ ...one, in: to }] }]), JSON.stringify(to));
   for (const bad of [{ photo: '../a.webp' }, { photo: undefined }, { alt: '' }]) assert.throws(() => renderClimbed([{ ...ok, photos: [{ ...one, ...bad }] }]), JSON.stringify(bad));
   for (const bad of [{ photos: [] }, { photos: undefined }, { date: '1st oct' }]) assert.throws(() => renderClimbed([{ ...ok, ...bad }]), JSON.stringify(bad));
 });
