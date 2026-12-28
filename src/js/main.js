@@ -3,6 +3,7 @@ import { Camera, draw, AIM } from './view.js';
 import { encode, decode } from './codec.js';
 import { shapes } from './shapes.js';
 import './slides.js';
+import './goin.js';
 import './visits.js';
 
 const $ = id => document.getElementById(id);

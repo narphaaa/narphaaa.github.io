@@ -36,10 +36,14 @@ export function renderWriting(writing) {
   }).join('\n');
 }
 
-function photo({ photo: file, alt, size }) {
+// in is where the camera walks to when you go in, across and down the photo from 0 to 1.
+// a third number stops it going too far.
+function photo({ photo: file, alt, size, in: to, big }) {
   if (!/^[\w-]+\.(jpe?g|png|webp|avif)$/i.test(file)) throw new Error(`photos are file names in src/static/photos, not ${file}`);
   if (!alt) throw new Error(`${file} needs "alt": a few words saying what it shows`);
-  return `<img src="/photos/${file}" alt="${escape(alt)}"${size ? ` width="${+size[0]}" height="${+size[1]}"` : ''} loading="lazy">`;
+  if (to && !((to.length === 2 || to.length === 3) && to.every(v => v > 0 && v < 1))) throw new Error(`${file} needs "in" to be numbers between 0 and 1, like [0.5, 0.4]`);
+  const inside = to ? ` data-in="${to.join(' ')}"${big ? ` data-big="/photos/big/${file}"` : ''}` : '';
+  return `<img src="/photos/${file}" alt="${escape(alt)}"${size ? ` width="${+size[0]}" height="${+size[1]}"` : ''}${inside} loading="lazy">`;
 }
 
 const arrow = (by, label, path) => `<button type="button" data-by="${by}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
@@ -47,8 +51,10 @@ export function renderClimbed(climbed) {
   if (!climbed.length) return '';
   return '<h2>climbed</h2>\n' + list(climbed.map(({ name, date, about, photos }) => {
     if (!photos?.length) throw new Error(`${name} needs at least one photo`);
-    const arrows = photos.length > 1 ? `<div class="arrows" hidden>${arrow(-1, 'previous photo', 'M15 5l-7 7 7 7')}<span class="count" aria-live="polite"></span>${arrow(1, 'next photo', 'M9 5l7 7-7 7')}</div>` : '';
-    return `<figure><div class="${arrows ? 'slides' : 'single'}"><div class="track"${arrows ? ` tabindex="0" role="group" aria-label="${escape(name)} photos"` : ''}>${photos.map(photo).join('')}</div>${arrows}</div>`
+    const many = photos.length > 1, deep = photos.some(p => p.in);
+    const goIn = deep ? '<button type="button" class="in" hidden>go in</button>' : '';
+    const arrows = many ? `<div class="arrows" hidden>${arrow(-1, 'previous photo', 'M15 5l-7 7 7 7')}<span class="count" aria-live="polite"></span>${arrow(1, 'next photo', 'M9 5l7 7-7 7')}</div>` : '';
+    return `<figure><div class="${many ? 'slides' : 'single'}"><div class="track"${many ? ` tabindex="0" role="group" aria-label="${escape(name)} photos"` : ''}>${photos.map(photo).join('')}</div>${goIn || arrows ? `<div class="bar" hidden>${goIn}${arrows}</div>` : ''}</div>`
       + `<figcaption>${escape(name)} <time datetime="${escape(date)}">${day(date)}</time><span class="why">${escape(about)}</span></figcaption></figure>`;
   }), ' class="climbed"');
 }
