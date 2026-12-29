@@ -28,6 +28,7 @@ test('the real content files are valid', async () => {
 
 test('titles are tidied without breaking command names', () => {
   assert.equal(tidyTitle('fix(youtube): stop cutting `x`'), 'stop cutting x');
+  assert.equal(tidyTitle('fix: dispatch FlashExplode once (#914)'), 'dispatch FlashExplode once');
   assert.equal(tidyTitle('zsh completion: Fix file names'), 'zsh completion: fix file names');
   assert.equal(tidyTitle('icat kitten: Fix --place'), 'icat kitten: fix --place');
   assert.equal(tidyTitle('notifications: show text'), 'notifications: show text');

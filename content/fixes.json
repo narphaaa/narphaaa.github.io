@@ -9,7 +9,8 @@
     "dandavison/delta": "makes git diffs easier to read",
     "ajayyy/SponsorBlock": "skips sponsors on youtube",
     "bflycomputer/pond-interface": "the desktop for pond",
-    "web-scrobbler/web-scrobbler": "keeps track of what you listen to"
+    "web-scrobbler/web-scrobbler": "keeps track of what you listen to",
+    "markus-wa/demoinfocs-golang": "reads counter-strike replays"
   },
   "first": {
     "kovidgoyal/kitty": [11209, 11145, 11164, 11154]

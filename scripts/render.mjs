@@ -68,6 +68,7 @@ export function renderLog(log) {
 // "fix(core): stop cutting `x`" turns into "stop cutting x", and "Fix the y" into "fix the y"
 export function tidyTitle(title) {
   return title.trim().replaceAll('`', '')
+    .replace(/(?<=\S)\s+\(#\d+\)$/, '')   // the issue number some people want at the end
     .replace(/^(fix|feat|docs|chore|refactor|perf|test|build|ci|style|plugin)(\([^)]*\))?!?:\s+(?=\S)/, '')
     .replace(/(?<=^|: )[A-Z][a-z']*(?!\w)/g, word => word.toLowerCase());   // leaves NetIO, CUU and so on alone
 }
